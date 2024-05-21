@@ -16,9 +16,14 @@ import type {
     ComputedCardState,
     CachedCard,
     FSRSState,
+    FSRSSettings,
 } from "../../interfaces/fsrs";
 import type { TableParams } from "../../utils/fsrs-table-params";
-import { DEFAULT_TABLE_DISPLAY_LIMIT } from "../../constants";
+import {
+    DEFAULT_TABLE_DISPLAY_LIMIT,
+    MIN_RECALC_TTL_SECONDS,
+    RECALC_TTL_DIVISOR,
+} from "../../constants";
 import * as wasm from "../../../wasm-lib/pkg/wasm_lib";
 
 // ---------------------------------------------------------------------------
@@ -133,6 +138,23 @@ export class FsrsCache {
     }
 
     /**
+     * Устанавливает параметры FSRS для TTL-пересчёта состояний в кэше.
+     * Должен вызываться после init() и при изменении настроек.
+     */
+    setParams(settings: FSRSSettings): void {
+        const params = {
+            request_retention: settings.parameters.request_retention,
+            maximum_interval: settings.parameters.maximum_interval,
+            enable_fuzz: settings.parameters.enable_fuzz,
+            default_stability: settings.default_initial_stability,
+            default_difficulty: settings.default_initial_difficulty,
+            min_recalc_ttl_seconds: MIN_RECALC_TTL_SECONDS,
+            recalc_ttl_divisor: RECALC_TTL_DIVISOR,
+        };
+        wasm.set_cache_params(JSON.stringify(params));
+    }
+
+    /**
      * Возвращает количество карточек в кэше.
      */
     size(): number {
@@ -244,7 +266,12 @@ export class FsrsCache {
             }>;
             total_count: number;
             errors: string[];
+            recalc_log?: string;
         };
+
+        if (raw.recalc_log) {
+            console.log(raw.recalc_log);
+        }
 
         const cards: CachedCard[] = raw.cards.map((item) => ({
             card: JSON.parse(item.card_json) as CardData,
