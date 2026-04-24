@@ -244,24 +244,25 @@ export class ReviewHistoryModal extends Modal {
                     }, remaining);
                 }
 
-                deleteBtn.addEventListener("click", async () => {
+                deleteBtn.addEventListener("click", () => {
                     deleteBtn.disabled = true;
 
-                    const success = await deleteLastReview(
+                    void deleteLastReview(
                         this.app,
                         this.plugin,
                         this.filePath,
-                    );
-
-                    if (success) {
-                        this.deleteCooldownUntil = Date.now() + 3000;
-                        // Перезагружаем данные и обновляем содержимое модального окна
-                        await this.loadCardData();
-                        this.onOpen();
-                    } else {
-                        // При ошибке разблокируем кнопку
-                        deleteBtn.disabled = false;
-                    }
+                    ).then((success) => {
+                        if (success) {
+                            this.deleteCooldownUntil = Date.now() + 3000;
+                            // Перезагружаем данные и обновляем содержимое модального окна
+                            void this.loadCardData().then(() => {
+                                this.onOpen();
+                            });
+                        } else {
+                            // При ошибке разблокируем кнопку
+                            deleteBtn.disabled = false;
+                        }
+                    });
                 });
             } else {
                 actionsCell.textContent = "";
