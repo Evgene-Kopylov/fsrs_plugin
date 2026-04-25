@@ -317,7 +317,7 @@ npm run build
 - [Официальная документация FSRS](https://github.com/open-spaced-repetition/fsrs)
 - [Обсуждение на форуме Obsidian](https://forum.obsidian.md/)
 - [Issues и feature requests](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/-/work_items)
-- [Руководство по использованию fsrs-table](docs/ABC%20of%20FSRS.md)
+- [Руководство по использованию fsrs-table](docs/intended_use.ru.md)
 
 ***
 
@@ -325,4 +325,4 @@ npm run build
 Функциональность может не значительно меняться.
 
 *Последнее обновление: 2026*
-*Версия плагина: 0.4.4*
+*Версия плагина: 0.4.5*
