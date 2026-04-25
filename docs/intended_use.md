@@ -35,7 +35,7 @@ directly in reading mode — no need to switch to editing.
 
 Open the command palette (`Ctrl/Cmd+P`) and run:
 
-**FSRS Plugin: Insert review button block**
+**FSRS Plugin: Insert review button**
 
 The button is inserted as a code block in the note:
 
