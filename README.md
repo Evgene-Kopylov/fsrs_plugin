@@ -315,7 +315,7 @@ Full text: [LICENSE](LICENSE)
 - [Official FSRS Documentation](https://github.com/open-spaced-repetition/fsrs)
 - [Obsidian Forum Discussion](https://forum.obsidian.md/)
 - [Issues & Feature Requests](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/-/work_items)
-- [FSRS Table Usage Guide](docs/intended_use.ru.md)
+- [FSRS Table Usage Guide](docs/intended_use.md)
 
 ***
 
