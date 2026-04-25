@@ -1,5 +1,8 @@
 # FSRS Plugin Usage Guide
 
+- [🇷🇺](README.ru.md)
+- [🇺🇸](README.md) <
+
 This guide shows how to start using the plugin after installation.
 Everything works inside Obsidian — no external services needed.
 
