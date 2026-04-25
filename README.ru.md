@@ -1,4 +1,7 @@
-# FSRS Plugin для Obsidian [🇷🇺](README.ru.md) [🇺🇸](README.md)
+# FSRS Plugin для Obsidian
+
+- [🇷🇺](README.ru.md) <
+- [🇺🇸](README.md)
 
 
 **Free Spaced Repetition Scheduler** — современный алгоритм интервального
