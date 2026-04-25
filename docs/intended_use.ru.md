@@ -122,4 +122,4 @@ LIMIT 20
 
 ---
 
-*Plugin version: 0.4.4*
+*Plugin version: 0.4.5*
