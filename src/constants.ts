@@ -7,6 +7,11 @@ export const DEFAULT_PARAMETERS: FSRSParameters = {
     enable_fuzz: true, // включить случайное изменение интервалов
 };
 
+// Минимальный интервал для досрочного повторения
+// 1440 минут = 24 часа, алгоритм не учитывает повторения
+// если прошло менее одного полного дня.
+export const MINIMUM_REVIEW_INTERVAL_MINUTES = 1440;
+
 // Настройки плагина по умолчанию
 export const DEFAULT_SETTINGS: FSRSSettings = {
     // Параметры алгоритма FSRS
@@ -20,7 +25,7 @@ export const DEFAULT_SETTINGS: FSRSSettings = {
     auto_add_review_button: false,
 
     // Минимальный интервал для досрочного повторения
-    minimum_review_interval_minutes: 40,
+    minimum_review_interval_minutes: MINIMUM_REVIEW_INTERVAL_MINUTES,
 
     // Паттерны игнорирования файлов и папок
     ignore_patterns: [],
