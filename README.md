@@ -165,7 +165,7 @@ reviews:
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| **Request Retention** | Target retention level | 0.92 (92%) |
+| **Request Retention** | Target retention level | 0.9 (90%) |
 | **Maximum Interval** | Max interval (days) | 36500 (~100 years) |
 | **Enable Interval Fuzz** | Randomize intervals (±5%) | Enabled |
 
