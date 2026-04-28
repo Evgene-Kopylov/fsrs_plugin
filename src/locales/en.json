@@ -242,12 +242,7 @@
             }
         },
         "early_review": {
-            "heading": "Early review",
-            "minimum_interval": {
-                "name": "Minimum early review interval",
-                "desc": "Minimum minutes before a card can be reviewed early. Set to 0 to allow immediate review.",
-                "placeholder": "40"
-            }
+            "heading": "Early review"
         },
         "filtering": {
             "heading": "File filtering",
