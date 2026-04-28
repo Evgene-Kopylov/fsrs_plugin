@@ -182,12 +182,6 @@ reviews:
 |---------|-------------|---------|
 | **Auto Add Review Button** | Automatically add review button | Disabled |
 
-### Early Review Settings
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| **Minimum Early Review Interval** | Minimum minutes before review | 40 |
-
 ### Filter Settings
 
 | Setting | Description | Example |
