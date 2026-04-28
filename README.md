@@ -43,7 +43,7 @@ The plugin turns your notes into FSRS-based flashcards for effective memorizatio
 ## 🐌 Quick Start
 
 1. **Create a card** – open a note → run the command `Add FSRS fields to file header` (Ctrl/Cmd+P).
-2. **Add a review button** – insert a ` ```fsrs-review-button``` ` block in your note (or enable auto-adding in settings).
+2. **Add a review button** – use the command `FSRS: Insert review button` (Ctrl/Cmd+P), or insert a ` ```fsrs-review-button``` ` block manually, or enable auto-adding in settings.
 3. **Insert a table** – use the command `Insert default fsrs-table` (Ctrl/Cmd+P), or create a ` ```fsrs-table ...``` ` block manually.
 4. **Start reviewing** – open the table, hover over a file name, and click a rating.
 
@@ -151,6 +151,7 @@ reviews:
 - **FSRS: Review current card**
 - **FSRS: Remove last card review**
 - **FSRS: Show review history**
+- **FSRS: Insert review button**
 - **FSRS: Insert default fsrs-table**
 - **FSRS: Show fsrs-table syntax help**
 
