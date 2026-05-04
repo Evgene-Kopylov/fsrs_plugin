@@ -513,7 +513,7 @@
 
 /* Уровни цвета ячеек */
 :root {
-    --fsrs-heatmap-0: #ebedf0;
+    --fsrs-heatmap-0: transparent;
     --fsrs-heatmap-1: #9be9a8;
     --fsrs-heatmap-2: #40c463;
     --fsrs-heatmap-3: #30a14e;
@@ -521,7 +521,7 @@
 }
 
 .theme-dark {
-    --fsrs-heatmap-0: #1e2a1e;
+    --fsrs-heatmap-0: transparent;
     --fsrs-heatmap-1: #0e4429;
     --fsrs-heatmap-2: #006d32;
     --fsrs-heatmap-3: #26a641;
