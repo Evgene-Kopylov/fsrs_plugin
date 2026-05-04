@@ -239,6 +239,14 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                     text: r.file,
                 });
                 link.setAttr("data-file-path", r.path);
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const file = this.plugin.app.vault.getFileByPath(r.path);
+                    if (file) {
+                        this.plugin.app.workspace.getLeaf(false).openFile(file);
+                    }
+                });
             } else {
                 row.createSpan({ cls: "fsrs-heatmap-tip-file", text: r.file });
             }
