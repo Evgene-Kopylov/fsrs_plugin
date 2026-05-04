@@ -688,7 +688,7 @@
     padding: 4px 8px;
     font-size: 0.8em;
     pointer-events: none;
-    white-space: nowrap;
+    white-space: pre-line;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 

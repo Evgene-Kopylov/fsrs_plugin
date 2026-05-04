@@ -343,28 +343,36 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
     let total_days = (weeks * 7) as i64;
     let start_date = end_date - Duration::days(total_days - 1);
 
-    // Собираем количество повторений из кэша
+    // Собираем повторения из кэша: дата → список (путь, оценка)
     let cache = global_cache();
     let map = cache.lock().unwrap();
-    let mut counts: HashMap<String, u32> = HashMap::new();
-    for (_, cached) in map.iter() {
+    let mut reviews_by_date: HashMap<String, Vec<(String, u8)>> = HashMap::new();
+    for (file_path, cached) in map.iter() {
         for session in &cached.card.reviews {
             let date_str: String = session.date.chars().take(10).collect();
-            *counts.entry(date_str).or_insert(0) += 1;
+            reviews_by_date
+                .entry(date_str)
+                .or_default()
+                .push((file_path.clone(), session.rating));
         }
     }
+
+    // Названия оценок
+    let rating_names_ru: [&str; 4] = ["Снова", "Тяжело", "Нормально", "Легко"];
+    let rating_names_en: [&str; 4] = ["Again", "Hard", "Good", "Easy"];
 
     // Строим ячейки
     let mut cells: Vec<serde_json::Value> = Vec::new();
     let mut d = start_date;
     while d <= end_date {
         let date_str = d.format("%Y-%m-%d").to_string();
-        let count = counts.get(&date_str).copied().unwrap_or(0);
+        let reviews = reviews_by_date.get(&date_str);
+        let count = reviews.map_or(0, |r| r.len() as u32);
         let level = color_level(count);
         let future = d > now;
 
         // Флаги границ для визуального разделения месяцев
-        let mon_idx = d.weekday().num_days_from_monday(); // 0=Mon..6=Sun
+        let mon_idx = d.weekday().num_days_from_monday();
         let day_num = d.day();
         let last_day = last_day_of_month(d);
         let border_top = mon_idx == 0 || day_num == 1;
@@ -378,7 +386,9 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
         let day = d.day();
         let year = d.year();
         let review_word = plural_ru(count, &reviews_forms);
-        let tooltip = if is_ru {
+        let rating_names = if is_ru { &rating_names_ru } else { &rating_names_en };
+
+        let mut tooltip = if is_ru {
             format!("{} {} {} {}: {} {}",
                 weekday_names_ru[wday], day, month_full_ru[mon], year,
                 count, review_word)
@@ -388,12 +398,34 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
                 count, review_word)
         };
 
+        if let Some(list) = reviews {
+            for (path, rating) in list {
+                let name = path.rsplit('/').next().unwrap_or(path);
+                let r = *rating as usize;
+                let rname = if r < 4 { rating_names[r] } else { "?" };
+                tooltip.push_str(&format!("\n  {} — {}", name, rname));
+            }
+        }
+
+        // JSON для reviews (файл + оценка)
+        let reviews_json: Vec<serde_json::Value> = reviews
+            .map(|list| {
+                list.iter()
+                    .map(|(path, rating)| {
+                        let name = path.rsplit('/').next().unwrap_or(path);
+                        serde_json::json!({"file": name, "rating": rating})
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
         cells.push(serde_json::json!({
             "date": date_str,
             "count": count,
             "level": level,
             "future": future,
             "tooltip": tooltip,
+            "reviews": reviews_json,
             "border_top": border_top,
             "border_bottom": border_bottom,
             "border_left": border_left,
