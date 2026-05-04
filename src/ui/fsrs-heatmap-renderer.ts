@@ -103,13 +103,19 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
 
         const grid = wrap.createDiv({ cls: "fsrs-heatmap-grid" });
 
-        // Строка месяцев
+        // Строка месяцев: 28px spacer + 53 недели × 15px
         const monthRow = grid.createDiv({ cls: "fsrs-heatmap-months" });
         monthRow.createDiv({ cls: "fsrs-heatmap-month-spacer" });
+
+        // Карта: неделя → название месяца
+        const monthMap = new Map<number, string>();
         for (const mp of d.month_positions) {
+            monthMap.set(mp.week, d.month_names[mp.month] ?? "");
+        }
+
+        for (let w = 0; w < d.weeks; w++) {
             const lbl = monthRow.createDiv({ cls: "fsrs-heatmap-month-label" });
-            lbl.setText(d.month_names[mp.month] ?? "");
-            lbl.style.gridColumnStart = String(mp.week + 1);
+            lbl.setText(monthMap.get(w) ?? "");
         }
 
         // Тело: дни недели + ячейки

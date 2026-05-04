@@ -449,11 +449,8 @@ fn compute_month_positions(start: chrono::NaiveDate, weeks: usize) -> Vec<serde_
         let d = start + Duration::days((w * 7) as i64);
         let m = d.month0() as i32;
         if m != last {
-            let mid = d + Duration::days(3);
-            if mid.month0() as i32 == m {
-                pos.push(serde_json::json!({"month": m, "week": w}));
-                last = m;
-            }
+            pos.push(serde_json::json!({"month": m, "week": w}));
+            last = m;
         }
     }
     pos

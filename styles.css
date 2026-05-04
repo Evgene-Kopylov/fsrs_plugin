@@ -567,9 +567,18 @@
 }
 
 .fsrs-heatmap-month-label {
-    font-size: 0.75em;
+    width: 12px;
+    margin-right: 3px;
+    font-size: 0.7em;
     color: var(--text-muted);
     line-height: 1;
+    text-align: center;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.fsrs-heatmap-month-label:last-child {
+    margin-right: 0;
 }
 
 /* Тело: дни + ячейки */
@@ -643,16 +652,16 @@
 
 /* Границы для визуального разделения месяцев */
 .fsrs-heatmap-bt {
-    border-top: 1px solid var(--text-faint);
+    border-top: 1px solid rgba(128, 128, 128, 0.15);
 }
 .fsrs-heatmap-bb {
-    border-bottom: 1px solid var(--text-faint);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
 }
 .fsrs-heatmap-bl {
-    border-left: 1px solid var(--text-faint);
+    border-left: 1px solid rgba(128, 128, 128, 0.15);
 }
 .fsrs-heatmap-br {
-    border-right: 1px solid var(--text-faint);
+    border-right: 1px solid rgba(128, 128, 128, 0.15);
 }
 
 .fsrs-heatmap-future {
