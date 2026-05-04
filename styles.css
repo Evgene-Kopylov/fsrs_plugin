@@ -653,17 +653,24 @@
 }
 
 /* Границы для визуального разделения месяцев */
+:root {
+    --fsrs-heatmap-border: rgba(128, 128, 128, 0.4);
+}
+.theme-dark {
+    --fsrs-heatmap-border: rgba(200, 200, 200, 0.9);
+}
+
 .fsrs-heatmap-bt {
-    border-top: 1px solid rgba(128, 128, 128, 0.15);
+    border-top: 1px solid var(--fsrs-heatmap-border);
 }
 .fsrs-heatmap-bb {
-    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+    border-bottom: 1px solid var(--fsrs-heatmap-border);
 }
 .fsrs-heatmap-bl {
-    border-left: 1px solid rgba(128, 128, 128, 0.15);
+    border-left: 1px solid var(--fsrs-heatmap-border);
 }
 .fsrs-heatmap-br {
-    border-right: 1px solid rgba(128, 128, 128, 0.15);
+    border-right: 1px solid var(--fsrs-heatmap-border);
 }
 
 .fsrs-heatmap-future {
