@@ -278,6 +278,164 @@ pub fn get_cache_size() -> usize {
     map.len()
 }
 
+/// Возвращает полные данные для рендеринга тепловой карты.
+///
+/// Все вычисления и строки формируются в Rust:
+/// - подсчёт повторений по датам из кэша
+/// - уровни цвета (0-4)
+/// - позиции месяцев
+/// - локализованные названия месяцев, дней недели, тултипы, заголовок
+///
+/// TS только создаёт DOM-элементы и вставляет готовые строки.
+pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
+    use chrono::{NaiveDate, Datelike, Duration};
+
+    let now = match NaiveDate::parse_from_str(&now_iso[..10], "%Y-%m-%d") {
+        Ok(d) => d,
+        Err(_) => {
+            return serde_json::to_string(&serde_json::json!({"error": "invalid date"}))
+                .unwrap_or_else(|_| "{}".to_string());
+        }
+    };
+
+    let is_ru = locale == "ru";
+
+    // Локализованные строки
+    let (month_names, day_labels, title, reviews_forms): (
+        [&str; 12], [&str; 7], &str, [&str; 3]
+    ) = if is_ru {
+        (
+            ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
+            ["","Пн","","Ср","","Пт",""],
+            "Повторения",
+            ["повторение","повторения","повторений"],
+        )
+    } else {
+        (
+            ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+            ["","Mon","","Wed","","Fri",""],
+            "Reviews",
+            ["review","reviews","reviews"],
+        )
+    };
+
+    // Дни недели для тултипов
+    let weekday_names_ru: [&str; 7] = [
+        "воскресенье","понедельник","вторник","среда",
+        "четверг","пятница","суббота"
+    ];
+    let weekday_names_en: [&str; 7] = [
+        "Sunday","Monday","Tuesday","Wednesday",
+        "Thursday","Friday","Saturday"
+    ];
+    let month_full_ru: [&str; 12] = [
+        "января","февраля","марта","апреля","мая","июня",
+        "июля","августа","сентября","октября","ноября","декабря"
+    ];
+    let month_full_en: [&str; 12] = [
+        "January","February","March","April","May","June",
+        "July","August","September","October","November","December"
+    ];
+
+    // Диапазон дат: конец = суббота текущей недели
+    let weekday = now.weekday().num_days_from_monday();
+    let end_date = now + Duration::days(6 - weekday as i64);
+    let total_days = (weeks * 7) as i64;
+    let start_date = end_date - Duration::days(total_days - 1);
+
+    // Собираем количество повторений из кэша
+    let cache = global_cache();
+    let map = cache.lock().unwrap();
+    let mut counts: HashMap<String, u32> = HashMap::new();
+    for (_, cached) in map.iter() {
+        for session in &cached.card.reviews {
+            let date_str: String = session.date.chars().take(10).collect();
+            *counts.entry(date_str).or_insert(0) += 1;
+        }
+    }
+
+    // Строим ячейки
+    let mut cells: Vec<serde_json::Value> = Vec::new();
+    let mut d = start_date;
+    while d <= end_date {
+        let date_str = d.format("%Y-%m-%d").to_string();
+        let count = counts.get(&date_str).copied().unwrap_or(0);
+        let level = color_level(count);
+        let future = d > now;
+
+        // Формируем тултип
+        let wday = d.weekday().num_days_from_sunday() as usize;
+        let mon = d.month0() as usize;
+        let day = d.day();
+        let year = d.year();
+        let review_word = plural_ru(count, &reviews_forms);
+        let tooltip = if is_ru {
+            format!("{} {} {} {}: {} {}",
+                weekday_names_ru[wday], day, month_full_ru[mon], year,
+                count, review_word)
+        } else {
+            format!("{} {} {} {}: {} {}",
+                weekday_names_en[wday], month_full_en[mon], day, year,
+                count, review_word)
+        };
+
+        cells.push(serde_json::json!({
+            "date": date_str,
+            "count": count,
+            "level": level,
+            "future": future,
+            "tooltip": tooltip,
+        }));
+
+        d += Duration::days(1);
+    }
+
+    // Позиции месяцев
+    let month_positions = compute_month_positions(start_date, weeks);
+
+    let result = serde_json::json!({
+        "title": title,
+        "month_names": month_names,
+        "day_labels": day_labels,
+        "cells": cells,
+        "month_positions": month_positions,
+        "weeks": weeks,
+    });
+
+    serde_json::to_string(&result).unwrap_or_else(|_| "{}".to_string())
+}
+
+fn color_level(count: u32) -> u32 {
+    const T: [u32; 5] = [0, 1, 2, 4, 7];
+    for i in (0..T.len()).rev() { if count >= T[i] { return i as u32; } }
+    0
+}
+
+fn plural_ru<'a>(n: u32, forms: &'a [&'a str; 3]) -> &'a str {
+    let m = n % 100;
+    let m1 = m % 10;
+    if m > 10 && m < 20 { return forms[2]; }
+    if m1 == 1 { forms[0] } else if m1 >= 2 && m1 <= 4 { forms[1] } else { forms[2] }
+}
+
+fn compute_month_positions(start: chrono::NaiveDate, weeks: usize) -> Vec<serde_json::Value> {
+    use chrono::{Datelike, Duration};
+    let mut pos: Vec<serde_json::Value> = Vec::new();
+    let mut last: i32 = -1;
+    for w in 0..weeks {
+        let d = start + Duration::days((w * 7) as i64);
+        let m = d.month0() as i32;
+        if m != last {
+            let mid = d + Duration::days(3);
+            if mid.month0() as i32 == m {
+                pos.push(serde_json::json!({"month": m, "week": w}));
+                last = m;
+            }
+        }
+    }
+    pos
+}
+
 /// Запрашивает карточки из кэша с фильтрацией, сортировкой и лимитом.
 ///
 /// Принимает JSON с параметрами таблицы (TableParams) и текущее время ISO.

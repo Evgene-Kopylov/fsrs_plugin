@@ -1,0 +1,207 @@
+/**
+ * Рендерер блока fsrs-heatmap.
+ *
+ * НЕ содержит логики. Все вычисления и строки — в Rust (get_heatmap_data).
+ * TS только создаёт DOM-элементы и вставляет готовые значения из JSON.
+ */
+
+import { MarkdownRenderChild } from "obsidian";
+import type FsrsPlugin from "../main";
+import type { HeatmapData } from "../utils/fsrs/fsrs-cache";
+import { i18n } from "../utils/i18n";
+import { verboseLog } from "../utils/logger";
+
+// ---------------------------------------------------------------------------
+// Константы отрисовки (только вёрстка)
+// ---------------------------------------------------------------------------
+
+const DEFAULT_WEEKS = 53;
+
+/** CSS-цвета для уровней 0-4 */
+const LEVEL_COLORS: string[] = [
+    "#ebedf0",
+    "#9be9a8",
+    "#40c463",
+    "#30a14e",
+    "#216e39",
+];
+
+// ---------------------------------------------------------------------------
+// FsrsHeatmapRenderer
+// ---------------------------------------------------------------------------
+
+export class FsrsHeatmapRenderer extends MarkdownRenderChild {
+    private isRendering = false;
+    private tooltipEl: HTMLElement | null = null;
+
+    constructor(
+        private plugin: FsrsPlugin,
+        private container: HTMLElement,
+        _source: string,
+    ) {
+        super(container);
+    }
+
+    onload(): void {
+        super.onload();
+        this.showLoading();
+        this.plugin.registerFsrsTableRenderer(this);
+        void this.refresh();
+    }
+
+    onunload() {
+        this.plugin.unregisterFsrsTableRenderer(this);
+        this.hideTooltip();
+        super.onunload();
+    }
+
+    async refresh(): Promise<void> {
+        if (!this.plugin.isWasmReady()) {
+            this.plugin.onWasmReady(() => void this.refresh());
+            return;
+        }
+        await this.plugin.ensureCacheScanned();
+        await this.renderContent();
+    }
+
+    // -------------------------------------------------------------------
+    // Рендеринг (только DOM из готовых данных)
+    // -------------------------------------------------------------------
+
+    private async renderContent() {
+        if (this.isRendering) return;
+        this.isRendering = true;
+        const t0 = performance.now();
+
+        try {
+            if (!this.plugin.isWasmReady()) {
+                this.showLoading();
+                return;
+            }
+            await this.plugin.ensureCacheScanned();
+
+            const data = this.plugin.cache.getHeatmapData(
+                new Date(),
+                DEFAULT_WEEKS,
+                i18n.getLocale(),
+            );
+
+            if (data.error) {
+                this.renderError(data.error);
+                return;
+            }
+
+            this.container.empty();
+            this.renderGrid(data);
+        } catch (e) {
+            this.renderError(String(e));
+        } finally {
+            verboseLog(
+                `⏱️ Heatmap: ${((performance.now() - t0) / 1000).toFixed(2)} с`,
+            );
+            this.isRendering = false;
+        }
+    }
+
+    /** Создаёт всю DOM-сетку из готовых данных */
+    private renderGrid(d: HeatmapData) {
+        const wrap = this.container.createDiv({ cls: "fsrs-heatmap-wrapper" });
+
+        // Заголовок
+        wrap.createDiv({ cls: "fsrs-heatmap-header", text: d.title });
+
+        const grid = wrap.createDiv({ cls: "fsrs-heatmap-grid" });
+
+        // Строка месяцев
+        const monthRow = grid.createDiv({ cls: "fsrs-heatmap-months" });
+        monthRow.createDiv({ cls: "fsrs-heatmap-month-spacer" });
+        for (const mp of d.month_positions) {
+            const lbl = monthRow.createDiv({ cls: "fsrs-heatmap-month-label" });
+            lbl.setText(d.month_names[mp.month] ?? "");
+            lbl.style.gridColumnStart = String(mp.week + 1);
+        }
+
+        // Тело: дни недели + ячейки
+        const body = grid.createDiv({ cls: "fsrs-heatmap-body" });
+
+        // Колонка дней недели
+        const dayCol = body.createDiv({ cls: "fsrs-heatmap-days" });
+        for (const label of d.day_labels) {
+            const dl = dayCol.createDiv({ cls: "fsrs-heatmap-day-label" });
+            if (label) dl.setText(label);
+        }
+
+        // Ячейки
+        const cells = body.createDiv({ cls: "fsrs-heatmap-cells" });
+        for (let w = 0; w < d.weeks; w++) {
+            const weekCol = cells.createDiv({ cls: "fsrs-heatmap-week" });
+            for (let day = 0; day < 7; day++) {
+                const idx = w * 7 + day;
+                const cell = d.cells[idx];
+                if (!cell) continue;
+
+                const bgColor = LEVEL_COLORS[cell.level]!;
+                const el = weekCol.createDiv({
+                    cls: `fsrs-heatmap-cell fsrs-heatmap-level-${cell.level}`,
+                });
+                el.setAttr("data-date", cell.date);
+                el.setAttr("data-count", String(cell.count));
+                el.style.backgroundColor = bgColor;
+                if (cell.future) el.addClass("fsrs-heatmap-future");
+
+                el.addEventListener("mouseenter", () =>
+                    this.showTooltip(el, cell.tooltip),
+                );
+                el.addEventListener("mouseleave", () => this.hideTooltip());
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // Тултип
+    // -------------------------------------------------------------------
+
+    private showTooltip(anchor: HTMLElement, text: string) {
+        this.hideTooltip();
+        const tip = document.createElement("div");
+        tip.className = "fsrs-heatmap-tooltip";
+        tip.setText(text);
+        document.body.appendChild(tip);
+        this.tooltipEl = tip;
+
+        const ar = anchor.getBoundingClientRect();
+        const tr = tip.getBoundingClientRect();
+        tip.style.position = "fixed";
+        tip.style.top = `${Math.max(4, ar.top - tr.height - 8)}px`;
+        tip.style.left = `${Math.max(4, ar.left + ar.width / 2 - tr.width / 2)}px`;
+    }
+
+    private hideTooltip() {
+        if (this.tooltipEl) {
+            this.tooltipEl.remove();
+            this.tooltipEl = null;
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // Состояния
+    // -------------------------------------------------------------------
+
+    private showLoading() {
+        this.container.empty();
+        this.container
+            .createDiv({ cls: "fsrs-heatmap-loading" })
+            .createEl("small", {
+                text: i18n.t("table.loading"),
+            });
+    }
+
+    private renderError(msg: string) {
+        this.container.empty();
+        this.container.addClass("fsrs-heatmap-error");
+        this.container.createEl("pre", {
+            text: msg,
+            cls: "fsrs-heatmap-error-text",
+        });
+    }
+}

@@ -506,3 +506,140 @@
     --fsrs-color-easy: #638bab;
     --fsrs-button-text: #000;
 }
+
+/* ========================================================================
+   Тепловая карта (fsrs-heatmap)
+   ======================================================================== */
+
+/* Контейнер как у code block до загрузки */
+.markdown-rendered .block-language-fsrs-heatmap,
+.cm-preview-code-block.block-language-fsrs-heatmap,
+.cm-embed-block.block-language-fsrs-heatmap {
+    background: var(--background-secondary);
+    padding: 10px 16px;
+}
+
+.fsrs-heatmap-wrapper {
+    display: inline-block;
+    font-family: var(--font-text);
+    font-size: 0.8em;
+}
+
+.fsrs-heatmap-header {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-normal);
+}
+
+.fsrs-heatmap-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Строка месяцев */
+.fsrs-heatmap-months {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 2px;
+}
+
+.fsrs-heatmap-month-spacer {
+    width: 28px;
+    flex-shrink: 0;
+}
+
+.fsrs-heatmap-month-label {
+    font-size: 0.75em;
+    color: var(--text-muted);
+    line-height: 1;
+}
+
+/* Тело: дни + ячейки */
+.fsrs-heatmap-body {
+    display: flex;
+    flex-direction: row;
+}
+
+/* Колонка дней недели */
+.fsrs-heatmap-days {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.fsrs-heatmap-day-label {
+    width: 24px;
+    height: 12px;
+    font-size: 0.7em;
+    color: var(--text-muted);
+    line-height: 12px;
+    text-align: right;
+    padding-right: 4px;
+}
+
+/* Контейнер ячеек */
+.fsrs-heatmap-cells {
+    display: flex;
+    flex-direction: row;
+    gap: 3px;
+}
+
+.fsrs-heatmap-week {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+/* Ячейка */
+.fsrs-heatmap-cell {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: outline 0.1s;
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+}
+
+.fsrs-heatmap-cell:hover {
+    outline-color: var(--text-muted);
+}
+
+.fsrs-heatmap-future {
+    opacity: 0.3;
+}
+
+/* Тултип */
+.fsrs-heatmap-tooltip {
+    position: fixed;
+    z-index: 1000;
+    background: var(--background-primary);
+    color: var(--text-normal);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.8em;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Загрузка и ошибки */
+.fsrs-heatmap-loading {
+    padding: 8px 0;
+    color: var(--text-muted);
+}
+
+.fsrs-heatmap-error {
+    padding: 8px 0;
+    color: var(--text-error);
+}
+
+.fsrs-heatmap-error-text {
+    margin: 0;
+    font-size: 0.8em;
+    white-space: pre-wrap;
+}
