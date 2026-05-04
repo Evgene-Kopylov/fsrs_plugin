@@ -445,13 +445,22 @@ fn compute_month_positions(start: chrono::NaiveDate, weeks: usize) -> Vec<serde_
     use chrono::{Datelike, Duration};
     let mut pos: Vec<serde_json::Value> = Vec::new();
     let mut last: i32 = -1;
+    let mut first_week: usize = 0;
     for w in 0..weeks {
         let d = start + Duration::days((w * 7) as i64);
         let m = d.month0() as i32;
         if m != last {
-            pos.push(serde_json::json!({"month": m, "week": w}));
+            if last != -1 {
+                let lw = (first_week + 1).min(weeks - 1);
+                pos.push(serde_json::json!({"month": last, "week": lw}));
+            }
             last = m;
+            first_week = w;
         }
+    }
+    if last != -1 {
+        let lw = (first_week + 1).min(weeks - 1);
+        pos.push(serde_json::json!({"month": last, "week": lw}));
     }
     pos
 }
