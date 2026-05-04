@@ -17,15 +17,6 @@ import { verboseLog } from "../utils/logger";
 
 const DEFAULT_WEEKS = 53;
 
-/** CSS-цвета для уровней 0-4 */
-const LEVEL_COLORS: string[] = [
-    "#ebedf0",
-    "#9be9a8",
-    "#40c463",
-    "#30a14e",
-    "#216e39",
-];
-
 // ---------------------------------------------------------------------------
 // FsrsHeatmapRenderer
 // ---------------------------------------------------------------------------
@@ -140,13 +131,11 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 const cell = d.cells[idx];
                 if (!cell) continue;
 
-                const bgColor = LEVEL_COLORS[cell.level]!;
                 const el = weekCol.createDiv({
                     cls: `fsrs-heatmap-cell fsrs-heatmap-level-${cell.level}`,
                 });
                 el.setAttr("data-date", cell.date);
                 el.setAttr("data-count", String(cell.count));
-                el.style.backgroundColor = bgColor;
                 if (cell.future) el.addClass("fsrs-heatmap-future");
 
                 el.addEventListener("mouseenter", () =>
