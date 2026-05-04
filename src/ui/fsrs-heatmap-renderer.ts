@@ -251,9 +251,10 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
         document.body.appendChild(popup);
 
         const ar = anchor.getBoundingClientRect();
+        const pr = popup.getBoundingClientRect();
         popup.style.position = "fixed";
-        popup.style.top = `${ar.bottom + 4}px`;
-        popup.style.left = `${Math.max(4, ar.left)}px`;
+        popup.style.top = `${Math.max(4, ar.top - pr.height - 6)}px`;
+        popup.style.left = `${Math.max(4, ar.left + ar.width / 2 - pr.width / 2)}px`;
 
         return popup;
     }
