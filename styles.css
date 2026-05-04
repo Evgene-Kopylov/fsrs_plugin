@@ -534,10 +534,12 @@
 .cm-embed-block.block-language-fsrs-heatmap {
     background: var(--background-secondary);
     padding: 10px 16px;
+    overflow-x: auto;
 }
 
 .fsrs-heatmap-wrapper {
     display: inline-block;
+    min-width: max-content;
     font-family: var(--font-text);
     font-size: 0.8em;
 }

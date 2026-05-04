@@ -84,6 +84,11 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
 
             this.container.empty();
             this.renderGrid(data);
+            // Скролл к правому краю — последние обновления на виду
+            const block = this.container.closest<HTMLElement>(
+                ".block-language-fsrs-heatmap",
+            );
+            if (block) block.scrollLeft = block.scrollWidth;
         } catch (e) {
             this.renderError(String(e));
         } finally {
