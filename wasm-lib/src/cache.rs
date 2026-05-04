@@ -393,13 +393,13 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
                 count, review_word)
         };
 
-        // JSON для reviews (файл + оценка)
+        // JSON для reviews (файл + оценка + полный путь)
         let reviews_json: Vec<serde_json::Value> = reviews
             .map(|list| {
                 list.iter()
                     .map(|(path, rating)| {
                         let name = path.rsplit('/').next().unwrap_or(path);
-                        serde_json::json!({"file": name, "rating": rating})
+                        serde_json::json!({"file": name, "path": path, "rating": rating})
                     })
                     .collect()
             })

@@ -64,7 +64,7 @@ export interface HeatmapCell {
     level: number;
     future: boolean;
     tooltip: string;
-    reviews: Array<{ file: string; rating: number }>;
+    reviews: Array<{ file: string; path: string; rating: number }>;
     border_top: boolean;
     border_bottom: boolean;
     border_left: boolean;

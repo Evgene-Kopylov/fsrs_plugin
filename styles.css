@@ -677,8 +677,8 @@
     opacity: 0.3;
 }
 
-/* Тултип */
-.fsrs-heatmap-tooltip {
+/* Попап по клику */
+.fsrs-heatmap-popup {
     position: fixed;
     z-index: 1000;
     background: var(--background-primary);
@@ -687,7 +687,6 @@
     border-radius: 4px;
     padding: 4px 8px;
     font-size: 0.8em;
-    pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     max-width: 320px;
 }

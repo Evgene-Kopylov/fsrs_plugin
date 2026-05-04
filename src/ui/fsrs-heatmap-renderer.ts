@@ -30,7 +30,9 @@ const RATING_LABELS: Record<number, string> = {
 
 export class FsrsHeatmapRenderer extends MarkdownRenderChild {
     private isRendering = false;
-    private tooltipEl: HTMLElement | null = null;
+    private popupEl: HTMLElement | null = null;
+    private locked = false;
+    private currentAnchor: HTMLElement | null = null;
 
     constructor(
         private plugin: FsrsPlugin,
@@ -49,7 +51,7 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
 
     onunload() {
         this.plugin.unregisterFsrsTableRenderer(this);
-        this.hideTooltip();
+        this.closePopup();
         super.onunload();
     }
 
@@ -162,54 +164,107 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 const el = weekCol.createDiv({ cls: cls.join(" ") });
 
                 el.addEventListener("mouseenter", () =>
-                    this.showTooltip(el, cell.tooltip, cell.reviews),
+                    this.showPopup(el, cell.tooltip, cell.reviews),
                 );
-                el.addEventListener("mouseleave", () => this.hideTooltip());
+                el.addEventListener("mouseleave", () => {
+                    if (!this.locked) this.closePopup();
+                });
+                el.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    this.lockPopup(el, cell.tooltip, cell.reviews);
+                });
             }
         }
     }
 
     // -------------------------------------------------------------------
-    // Тултип
+    // Попап (ховер — быстро, клик — фиксация + ссылки)
     // -------------------------------------------------------------------
 
-    private showTooltip(
+    private showPopup(
         anchor: HTMLElement,
         header: string,
-        reviews: Array<{ file: string; rating: number }>,
+        reviews: Array<{ file: string; path: string; rating: number }>,
     ) {
-        this.hideTooltip();
-        const tip = document.createElement("div");
-        tip.className = "fsrs-heatmap-tooltip";
+        if (this.locked) return; // зафиксирован — не перекрываем
 
-        // Заголовок
-        tip.createDiv({ cls: "fsrs-heatmap-tip-header", text: header });
+        this.closePopup();
+        this.currentAnchor = anchor;
+        this.popupEl = this.buildPopup(anchor, header, reviews, false);
+    }
 
-        // Список повторений с цветными оценками
+    private lockPopup(
+        anchor: HTMLElement,
+        header: string,
+        reviews: Array<{ file: string; path: string; rating: number }>,
+    ) {
+        if (this.locked && this.currentAnchor === anchor) {
+            this.closePopup();
+            return;
+        }
+
+        this.closePopup();
+        this.locked = true;
+        this.currentAnchor = anchor;
+        const popup = this.buildPopup(anchor, header, reviews, true);
+        this.popupEl = popup;
+
+        // Клик вне попапа — закрыть
+        const close = (e: MouseEvent) => {
+            if (!popup.contains(e.target as Node) && e.target !== anchor) {
+                this.closePopup();
+                document.removeEventListener("click", close);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", close), 0);
+    }
+
+    private buildPopup(
+        anchor: HTMLElement,
+        header: string,
+        reviews: Array<{ file: string; path: string; rating: number }>,
+        asLinks: boolean,
+    ): HTMLElement {
+        const popup = document.createElement("div");
+        popup.className = "fsrs-heatmap-popup";
+
+        popup.createDiv({ cls: "fsrs-heatmap-tip-header", text: header });
+
         for (const r of reviews) {
-            const row = tip.createDiv({ cls: "fsrs-heatmap-tip-row" });
-            row.createSpan({ text: r.file, cls: "fsrs-heatmap-tip-file" });
+            const row = popup.createDiv({ cls: "fsrs-heatmap-tip-row" });
+            if (asLinks) {
+                const link = row.createEl("a", {
+                    cls: "internal-link fsrs-heatmap-tip-file",
+                    href: r.path,
+                    text: r.file,
+                });
+                link.setAttr("data-file-path", r.path);
+            } else {
+                row.createSpan({ cls: "fsrs-heatmap-tip-file", text: r.file });
+            }
             row.createSpan({
                 text: RATING_LABELS[r.rating] ?? "?",
                 cls: `fsrs-heatmap-tip-rating fsrs-heatmap-tip-r${r.rating}`,
             });
         }
 
-        document.body.appendChild(tip);
-        this.tooltipEl = tip;
+        document.body.appendChild(popup);
 
         const ar = anchor.getBoundingClientRect();
-        const tr = tip.getBoundingClientRect();
-        tip.style.position = "fixed";
-        tip.style.top = `${Math.max(4, ar.top - tr.height - 8)}px`;
-        tip.style.left = `${Math.max(4, ar.left + ar.width / 2 - tr.width / 2)}px`;
+        popup.style.position = "fixed";
+        popup.style.top = `${ar.bottom + 4}px`;
+        popup.style.left = `${Math.max(4, ar.left)}px`;
+
+        return popup;
     }
 
-    private hideTooltip() {
-        if (this.tooltipEl) {
-            this.tooltipEl.remove();
-            this.tooltipEl = null;
+    private closePopup() {
+        if (this.popupEl) {
+            this.popupEl.remove();
+            this.popupEl = null;
         }
+        this.locked = false;
+        this.currentAnchor = null;
     }
 
     // -------------------------------------------------------------------
