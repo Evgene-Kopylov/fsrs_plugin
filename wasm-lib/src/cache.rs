@@ -357,10 +357,6 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
         }
     }
 
-    // Названия оценок
-    let rating_names_ru: [&str; 4] = ["Снова", "Тяжело", "Нормально", "Легко"];
-    let rating_names_en: [&str; 4] = ["Again", "Hard", "Good", "Easy"];
-
     // Строим ячейки
     let mut cells: Vec<serde_json::Value> = Vec::new();
     let mut d = start_date;
@@ -386,9 +382,8 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
         let day = d.day();
         let year = d.year();
         let review_word = plural_ru(count, &reviews_forms);
-        let rating_names = if is_ru { &rating_names_ru } else { &rating_names_en };
 
-        let mut tooltip = if is_ru {
+        let tooltip = if is_ru {
             format!("{} {} {} {}: {} {}",
                 weekday_names_ru[wday], day, month_full_ru[mon], year,
                 count, review_word)
@@ -397,15 +392,6 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
                 weekday_names_en[wday], month_full_en[mon], day, year,
                 count, review_word)
         };
-
-        if let Some(list) = reviews {
-            for (path, rating) in list {
-                let name = path.rsplit('/').next().unwrap_or(path);
-                let r = *rating as usize;
-                let rname = if r < 4 { rating_names[r] } else { "?" };
-                tooltip.push_str(&format!("\n  {} — {}", name, rname));
-            }
-        }
 
         // JSON для reviews (файл + оценка)
         let reviews_json: Vec<serde_json::Value> = reviews

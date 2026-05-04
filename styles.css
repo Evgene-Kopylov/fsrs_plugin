@@ -688,8 +688,52 @@
     padding: 4px 8px;
     font-size: 0.8em;
     pointer-events: none;
-    white-space: pre-line;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    max-width: 320px;
+}
+
+.fsrs-heatmap-tip-header {
+    font-weight: 600;
+    margin-bottom: 2px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.fsrs-heatmap-tip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    line-height: 1.4;
+}
+
+.fsrs-heatmap-tip-file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fsrs-heatmap-tip-rating {
+    flex-shrink: 0;
+    font-weight: 600;
+    padding: 0 4px;
+    border-radius: 2px;
+}
+
+.fsrs-heatmap-tip-r0 {
+    background: var(--fsrs-color-again);
+    color: var(--fsrs-button-text);
+}
+.fsrs-heatmap-tip-r1 {
+    background: var(--fsrs-color-hard);
+    color: var(--fsrs-button-text);
+}
+.fsrs-heatmap-tip-r2 {
+    background: var(--fsrs-color-good);
+    color: var(--fsrs-button-text);
+}
+.fsrs-heatmap-tip-r3 {
+    background: var(--fsrs-color-easy);
+    color: var(--fsrs-button-text);
 }
 
 /* Загрузка и ошибки */

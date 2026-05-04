@@ -17,6 +17,13 @@ import { verboseLog } from "../utils/logger";
 
 const DEFAULT_WEEKS = 53;
 
+const RATING_LABELS: Record<number, string> = {
+    0: "Again",
+    1: "Hard",
+    2: "Good",
+    3: "Easy",
+};
+
 // ---------------------------------------------------------------------------
 // FsrsHeatmapRenderer
 // ---------------------------------------------------------------------------
@@ -155,7 +162,7 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 const el = weekCol.createDiv({ cls: cls.join(" ") });
 
                 el.addEventListener("mouseenter", () =>
-                    this.showTooltip(el, cell.tooltip),
+                    this.showTooltip(el, cell.tooltip, cell.reviews),
                 );
                 el.addEventListener("mouseleave", () => this.hideTooltip());
             }
@@ -166,11 +173,28 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
     // Тултип
     // -------------------------------------------------------------------
 
-    private showTooltip(anchor: HTMLElement, text: string) {
+    private showTooltip(
+        anchor: HTMLElement,
+        header: string,
+        reviews: Array<{ file: string; rating: number }>,
+    ) {
         this.hideTooltip();
         const tip = document.createElement("div");
         tip.className = "fsrs-heatmap-tooltip";
-        tip.setText(text);
+
+        // Заголовок
+        tip.createDiv({ cls: "fsrs-heatmap-tip-header", text: header });
+
+        // Список повторений с цветными оценками
+        for (const r of reviews) {
+            const row = tip.createDiv({ cls: "fsrs-heatmap-tip-row" });
+            row.createSpan({ text: r.file, cls: "fsrs-heatmap-tip-file" });
+            row.createSpan({
+                text: RATING_LABELS[r.rating] ?? "?",
+                cls: `fsrs-heatmap-tip-rating fsrs-heatmap-tip-r${r.rating}`,
+            });
+        }
+
         document.body.appendChild(tip);
         this.tooltipEl = tip;
 
