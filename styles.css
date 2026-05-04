@@ -654,10 +654,10 @@
 
 /* Границы для визуального разделения месяцев */
 :root {
-    --fsrs-heatmap-border: rgba(128, 128, 128, 0.4);
+    --fsrs-heatmap-border: rgba(140, 170, 200, 0.5);
 }
 .theme-dark {
-    --fsrs-heatmap-border: rgba(200, 200, 200, 0.9);
+    --fsrs-heatmap-border: rgba(220, 220, 220, 0.5);
 }
 
 .fsrs-heatmap-bt {
