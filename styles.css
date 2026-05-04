@@ -641,6 +641,20 @@
     outline-color: var(--text-muted);
 }
 
+/* Границы для визуального разделения месяцев */
+.fsrs-heatmap-bt {
+    border-top: 1px solid var(--text-faint);
+}
+.fsrs-heatmap-bb {
+    border-bottom: 1px solid var(--text-faint);
+}
+.fsrs-heatmap-bl {
+    border-left: 1px solid var(--text-faint);
+}
+.fsrs-heatmap-br {
+    border-right: 1px solid var(--text-faint);
+}
+
 .fsrs-heatmap-future {
     opacity: 0.3;
 }

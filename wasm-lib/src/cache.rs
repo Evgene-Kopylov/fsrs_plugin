@@ -363,6 +363,15 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
         let level = color_level(count);
         let future = d > now;
 
+        // Флаги границ для визуального разделения месяцев
+        let mon_idx = d.weekday().num_days_from_monday(); // 0=Mon..6=Sun
+        let day_num = d.day();
+        let last_day = last_day_of_month(d);
+        let border_top = mon_idx == 0 || day_num == 1;
+        let border_bottom = mon_idx == 6 || d == last_day;
+        let border_left = day_num == 1 || day_num <= 7;
+        let border_right = d == last_day || day_num >= last_day.day().saturating_sub(6);
+
         // Формируем тултип
         let wday = d.weekday().num_days_from_sunday() as usize;
         let mon = d.month0() as usize;
@@ -385,6 +394,10 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
             "level": level,
             "future": future,
             "tooltip": tooltip,
+            "border_top": border_top,
+            "border_bottom": border_bottom,
+            "border_left": border_left,
+            "border_right": border_right,
         }));
 
         d += Duration::days(1);
@@ -409,6 +422,16 @@ fn color_level(count: u32) -> u32 {
     const T: [u32; 5] = [0, 1, 2, 4, 7];
     for i in (0..T.len()).rev() { if count >= T[i] { return i as u32; } }
     0
+}
+
+fn last_day_of_month(d: chrono::NaiveDate) -> chrono::NaiveDate {
+    use chrono::Datelike;
+    let next = if d.month() == 12 {
+        chrono::NaiveDate::from_ymd_opt(d.year() + 1, 1, 1)
+    } else {
+        chrono::NaiveDate::from_ymd_opt(d.year(), d.month() + 1, 1)
+    };
+    next.unwrap_or(d) - chrono::Duration::days(1)
 }
 
 fn plural_ru<'a>(n: u32, forms: &'a [&'a str; 3]) -> &'a str {

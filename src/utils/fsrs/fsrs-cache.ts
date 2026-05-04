@@ -64,6 +64,10 @@ export interface HeatmapCell {
     level: number;
     future: boolean;
     tooltip: string;
+    border_top: boolean;
+    border_bottom: boolean;
+    border_left: boolean;
+    border_right: boolean;
 }
 
 /** Позиция месяца в сетке */

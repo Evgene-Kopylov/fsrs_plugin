@@ -131,12 +131,17 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 const cell = d.cells[idx];
                 if (!cell) continue;
 
-                const el = weekCol.createDiv({
-                    cls: `fsrs-heatmap-cell fsrs-heatmap-level-${cell.level}`,
-                });
-                el.setAttr("data-date", cell.date);
-                el.setAttr("data-count", String(cell.count));
-                if (cell.future) el.addClass("fsrs-heatmap-future");
+                const cls = [
+                    "fsrs-heatmap-cell",
+                    `fsrs-heatmap-level-${cell.level}`,
+                ];
+                if (cell.border_top) cls.push("fsrs-heatmap-bt");
+                if (cell.border_bottom) cls.push("fsrs-heatmap-bb");
+                if (cell.border_left) cls.push("fsrs-heatmap-bl");
+                if (cell.border_right) cls.push("fsrs-heatmap-br");
+                if (cell.future) cls.push("fsrs-heatmap-future");
+
+                const el = weekCol.createDiv({ cls: cls.join(" ") });
 
                 el.addEventListener("mouseenter", () =>
                     this.showTooltip(el, cell.tooltip),
