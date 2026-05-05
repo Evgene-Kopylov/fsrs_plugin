@@ -250,7 +250,6 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 });
                 link.addEventListener("click", (e) => {
                     e.preventDefault();
-                    e.stopPropagation();
                     const file = this.plugin.app.vault.getFileByPath(r.path);
                     if (file) {
                         this.plugin.app.workspace.getLeaf(false).openFile(file);
