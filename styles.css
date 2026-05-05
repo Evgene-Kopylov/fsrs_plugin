@@ -712,6 +712,10 @@
     text-decoration: none;
 }
 
+.fsrs-heatmap-tip-file:hover {
+    text-decoration: none;
+}
+
 .fsrs-heatmap-tip-rating {
     flex-shrink: 0;
     font-weight: 600;
