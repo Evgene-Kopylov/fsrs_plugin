@@ -238,7 +238,16 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                     href: r.path,
                     text: r.file,
                 });
-                link.setAttr("data-file-path", r.path);
+                link.setAttr("data-href", r.path);
+                link.addEventListener("mouseenter", (e) => {
+                    this.plugin.app.workspace.trigger("hover-link", {
+                        event: e,
+                        source: "preview",
+                        hoverParent: popup,
+                        targetEl: link,
+                        linktext: r.path,
+                    });
+                });
                 link.addEventListener("click", (e) => {
                     e.preventDefault();
                     e.stopPropagation();
