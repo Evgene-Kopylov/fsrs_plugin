@@ -680,7 +680,7 @@
 /* Попап по клику */
 .fsrs-heatmap-popup {
     position: fixed;
-    z-index: 1000;
+    z-index: 10;
     background: var(--background-primary);
     color: var(--text-normal);
     border: 1px solid var(--background-modifier-border);
