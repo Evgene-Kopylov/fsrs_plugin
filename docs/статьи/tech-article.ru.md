@@ -101,6 +101,8 @@ Obsidian на индексацию 105к тратит ~20 минут,
 
 > Цифры с нагрузочного тестирования, в нормальных условиях погрешность от других процессов перекрывает 0.3 - 0.01 с что плагин тратит на свои действия.
 
+![reload-fast](https://gitlab.com/Evgene-Kopylov/fsrs-plugin-articles/-/raw/main/illustrations/reload-fast.gif)
+
 ### Узкое место
 
 3 секунды на первичную загрузку — это FSRS-расчёт для каждой из 5 000 карточек. Можно было бы сохранять состояния в постоянный кэш, но:
@@ -139,8 +141,6 @@ reviews:
 ```
 
 `due`, `stability`, `difficulty` и `state` не хранятся — WASM-ядро вычисляет их на лету из истории.
-
-![reload-fast](https://gitlab.com/Evgene-Kopylov/fsrs-plugin-articles/-/raw/main/illustrations/reload-fast.gif)
 
 ---
 
