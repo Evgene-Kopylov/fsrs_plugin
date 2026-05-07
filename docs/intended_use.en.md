@@ -1,7 +1,7 @@
 # FSRS Usage Guide
 
 - [🇷🇺](intended_use.ru.md)
-- [🇺🇸](intended_use.md) <
+- [🇺🇸](intended_use.en.md) <
 - [🇨🇳](intended_use.zh.md)
 
 This guide shows how to start using the plugin after installation.

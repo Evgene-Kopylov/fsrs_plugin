@@ -1,7 +1,7 @@
 # Руководство по использованию FSRS
 
 - [🇷🇺](intended_use.ru.md) <
-- [🇺🇸](intended_use.md)
+- [🇺🇸](intended_use.en.md)
 - [🇨🇳](intended_use.zh.md)
 
 Этот гайд покажет, как начать использовать плагин после установки.

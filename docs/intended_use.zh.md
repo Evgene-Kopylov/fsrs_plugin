@@ -1,7 +1,7 @@
 # FSRS 使用指南
 
 - [🇷🇺](intended_use.ru.md)
-- [🇺🇸](intended_use.md)
+- [🇺🇸](intended_use.en.md)
 - [🇨🇳](intended_use.zh.md) <
 
 本指南将介绍安装插件后如何开始使用。
