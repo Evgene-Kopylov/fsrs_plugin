@@ -88,6 +88,7 @@ export function renderDisplaySettings(
             .onChange(async (value) => {
                 plugin.settings.heatmap_target_count = value;
                 await plugin.saveSettings();
+                plugin.notifyFsrsTableRenderers();
             });
     });
 
@@ -101,6 +102,7 @@ export function renderDisplaySettings(
                     DEFAULT_SETTINGS.heatmap_target_count,
                 );
                 await plugin.saveSettings();
+                plugin.notifyFsrsTableRenderers();
             });
     });
 
