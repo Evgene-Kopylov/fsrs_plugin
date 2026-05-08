@@ -164,7 +164,7 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
 
                 const el = weekCol.createDiv({ cls: cls.join(" ") });
                 if (cell.level > 0) {
-                    el.style.backgroundColor = "var(--fsrs-heatmap-cell)";
+                    el.style.backgroundColor = "var(--interactive-accent)";
                     el.style.opacity = String(cell.level / 18);
                 }
 

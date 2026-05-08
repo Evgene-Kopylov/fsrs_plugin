@@ -511,15 +511,6 @@
    Тепловая карта (fsrs-heatmap)
    ======================================================================== */
 
-/* Цвет ячейки тепловой карты */
-:root {
-    --fsrs-heatmap-cell: #2da243;
-}
-
-.theme-dark {
-    --fsrs-heatmap-cell: #39d353;
-}
-
 /* Контейнер как у code block до загрузки */
 .markdown-rendered .block-language-fsrs-heatmap,
 .cm-preview-code-block.block-language-fsrs-heatmap,
