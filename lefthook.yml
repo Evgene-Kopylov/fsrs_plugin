@@ -1,0 +1,6 @@
+pre-commit:
+    parallel: true
+    jobs:
+        - name: eslint
+          glob: "*.{ts,mts}"
+          run: npx eslint {staged_files}
