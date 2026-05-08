@@ -117,7 +117,6 @@ export function renderDisplaySettings(
                 const accent = getComputedStyle(document.documentElement)
                     .getPropertyValue("--interactive-accent")
                     .trim();
-                console.log("accent raw:", JSON.stringify(accent));
                 heatmapColorPicker.setValue(accent || "#8b5cf6");
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
