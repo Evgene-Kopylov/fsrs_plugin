@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: FSRSSettings = {
     heatmap_target_count: 30,
 
     // Кастомный цвет тепловой карты (пусто = accent)
-    heatmap_color: "#8b5cf6",
+    heatmap_color: "",
 
     // Паттерны игнорирования файлов и папок
     ignore_patterns: [],

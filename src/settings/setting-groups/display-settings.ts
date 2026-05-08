@@ -92,13 +92,38 @@ export function renderDisplaySettings(
             });
     });
 
+    // Акцентный цвет Obsidian: создаём элемент, чтобы дать браузеру
+    // вычислить var(--interactive-accent), и конвертируем в hex.
+    const rgbToHex = (rgb: string): string => {
+        const m = rgb.match(/\d+/g);
+        if (!m || m.length < 3) return "#8b5cf6";
+        return (
+            "#" +
+            m
+                .slice(0, 3)
+                .map((n) => parseInt(n, 10).toString(16).padStart(2, "0"))
+                .join("")
+        );
+    };
+
+    const accentProbe = activeDocument.createElement("div");
+    accentProbe.style.display = "none";
+    accentProbe.style.color = "var(--interactive-accent)";
+    activeDocument.body.appendChild(accentProbe);
+    const accentColor = rgbToHex(
+        getComputedStyle(accentProbe).color || "#8b5cf6",
+    );
+    accentProbe.remove();
+
     let heatmapColorPicker: import("obsidian").ColorComponent;
     heatmapSetting.addColorPicker((color) => {
         heatmapColorPicker = color;
         color
-            .setValue(plugin.settings.heatmap_color)
+            .setValue(plugin.settings.heatmap_color || accentColor)
             .onChange(async (value) => {
-                plugin.settings.heatmap_color = value;
+                // Если цвет совпадает с акцентным — стираем (пустая строка → accent)
+                plugin.settings.heatmap_color =
+                    value === accentColor ? "" : value;
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
             });
@@ -113,8 +138,8 @@ export function renderDisplaySettings(
                 heatmapTargetSlider.setValue(
                     DEFAULT_SETTINGS.heatmap_target_count,
                 );
-                plugin.settings.heatmap_color = DEFAULT_SETTINGS.heatmap_color;
-                heatmapColorPicker.setValue(DEFAULT_SETTINGS.heatmap_color);
+                plugin.settings.heatmap_color = "";
+                heatmapColorPicker.setValue(accentColor);
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
             });
