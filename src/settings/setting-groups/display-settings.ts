@@ -73,13 +73,13 @@ export function renderDisplaySettings(
             });
     });
 
-    // heatmap_target_count
-    const heatmapTargetSetting = new Setting(containerEl)
+    // heatmap_target_count + heatmap_color
+    const heatmapSetting = new Setting(containerEl)
         .setName(i18n.t("settings.display.heatmap_target.name"))
         .setDesc(i18n.t("settings.display.heatmap_target.desc"));
 
     let heatmapTargetSlider: import("obsidian").SliderComponent;
-    heatmapTargetSetting.addSlider((slider) => {
+    heatmapSetting.addSlider((slider) => {
         heatmapTargetSlider = slider;
         slider
             .setLimits(1, 100, 1)
@@ -92,7 +92,23 @@ export function renderDisplaySettings(
             });
     });
 
-    heatmapTargetSetting.addExtraButton((btn) => {
+    let heatmapColorPicker: import("obsidian").ColorComponent;
+    heatmapSetting.addColorPicker((color) => {
+        heatmapColorPicker = color;
+        const accent = getComputedStyle(activeDocument.body)
+            .getPropertyValue("--interactive-accent")
+            .trim();
+        color
+            .setValue(plugin.settings.heatmap_color || accent)
+            .onChange(async (value) => {
+                plugin.settings.heatmap_color =
+                    value.toUpperCase() === accent.toUpperCase() ? "" : value;
+                await plugin.saveSettings();
+                plugin.notifyFsrsTableRenderers();
+            });
+    });
+
+    heatmapSetting.addExtraButton((btn) => {
         btn.setIcon("reset")
             .setTooltip("Сбросить")
             .onClick(async () => {
@@ -101,6 +117,11 @@ export function renderDisplaySettings(
                 heatmapTargetSlider.setValue(
                     DEFAULT_SETTINGS.heatmap_target_count,
                 );
+                plugin.settings.heatmap_color = DEFAULT_SETTINGS.heatmap_color;
+                const accent = getComputedStyle(activeDocument.body)
+                    .getPropertyValue("--interactive-accent")
+                    .trim();
+                heatmapColorPicker.setValue(accent);
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
             });

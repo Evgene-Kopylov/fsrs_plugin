@@ -166,7 +166,10 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                 if (cell.level > 0) {
                     const target = this.plugin.settings.heatmap_target_count;
                     const ratio = cell.count / target;
-                    el.style.backgroundColor = "var(--interactive-accent)";
+                    const color =
+                        this.plugin.settings.heatmap_color ||
+                        "var(--interactive-accent)";
+                    el.style.backgroundColor = color;
                     if (ratio <= 1) {
                         el.style.opacity = String(ratio);
                     } else {
