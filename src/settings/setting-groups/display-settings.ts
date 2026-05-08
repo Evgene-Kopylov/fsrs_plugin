@@ -1,5 +1,10 @@
 import { Setting, TextComponent, ColorComponent } from "obsidian";
 import type MyPlugin from "../../main";
+import {
+    FALLBACK_ACCENT_COLOR,
+    FALLBACK_BUTTON_COLOR,
+    OBSIDIAN_ACCENT_VAR,
+} from "../../constants";
 import { i18n } from "../../utils/i18n";
 import { setVerboseLoggingEnabled } from "../../utils/logger";
 import { DEFAULT_SETTINGS } from "../types";
@@ -96,7 +101,7 @@ export function renderDisplaySettings(
     // вычислить var(--interactive-accent), и конвертируем в hex.
     const rgbToHex = (rgb: string): string => {
         const m = rgb.match(/\d+/g);
-        if (!m || m.length < 3) return "#8b5cf6";
+        if (!m || m.length < 3) return FALLBACK_ACCENT_COLOR;
         return (
             "#" +
             m
@@ -108,10 +113,10 @@ export function renderDisplaySettings(
 
     const accentProbe = activeDocument.createElement("div");
     accentProbe.style.display = "none";
-    accentProbe.style.color = "var(--interactive-accent)";
+    accentProbe.style.color = OBSIDIAN_ACCENT_VAR;
     activeDocument.body.appendChild(accentProbe);
     const accentColor = rgbToHex(
-        getComputedStyle(accentProbe).color || "#8b5cf6",
+        getComputedStyle(accentProbe).color || FALLBACK_ACCENT_COLOR,
     );
     accentProbe.remove();
 
@@ -194,7 +199,7 @@ export function renderDisplaySettings(
         const defaultColor =
             getComputedStyle(activeDocument.body)
                 .getPropertyValue(`--fsrs-color-${key}`)
-                .trim() || "#cccccc";
+                .trim() || FALLBACK_BUTTON_COLOR;
 
         let colorComponent: ColorComponent;
         setting.addColorPicker((color) => {

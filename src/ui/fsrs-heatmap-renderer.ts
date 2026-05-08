@@ -7,6 +7,7 @@
 
 import { MarkdownRenderChild } from "obsidian";
 import type FsrsPlugin from "../main";
+import { OBSIDIAN_ACCENT_VAR } from "../constants";
 import type { HeatmapData } from "../utils/fsrs/fsrs-cache";
 import { i18n } from "../utils/i18n";
 import { verboseLog } from "../utils/logger";
@@ -173,7 +174,7 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
                     const ratio = cell.count / target;
                     el.style.backgroundColor =
                         this.plugin.settings.heatmap_color ||
-                        "var(--interactive-accent)";
+                        OBSIDIAN_ACCENT_VAR;
                     if (ratio <= 1) {
                         el.style.opacity = String(ratio);
                     } else {
