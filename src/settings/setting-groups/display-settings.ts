@@ -114,10 +114,7 @@ export function renderDisplaySettings(
                     DEFAULT_SETTINGS.heatmap_target_count,
                 );
                 plugin.settings.heatmap_color = DEFAULT_SETTINGS.heatmap_color;
-                const accent = getComputedStyle(document.documentElement)
-                    .getPropertyValue("--interactive-accent")
-                    .trim();
-                heatmapColorPicker.setValue(accent || "#8b5cf6");
+                heatmapColorPicker.setValue(DEFAULT_SETTINGS.heatmap_color);
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
             });
