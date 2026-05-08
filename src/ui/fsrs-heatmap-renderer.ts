@@ -164,8 +164,11 @@ export class FsrsHeatmapRenderer extends MarkdownRenderChild {
 
                 const el = weekCol.createDiv({ cls: cls.join(" ") });
                 if (cell.level > 0) {
+                    const target = this.plugin.settings.heatmap_target_count;
+                    const ratio = cell.count / target;
+                    const opacity = ratio <= 1 ? ratio : Math.max(0, 2 - ratio);
                     el.style.backgroundColor = "var(--interactive-accent)";
-                    el.style.opacity = String(cell.level / 18);
+                    el.style.opacity = String(opacity);
                 }
 
                 if (cell.count > 0) {

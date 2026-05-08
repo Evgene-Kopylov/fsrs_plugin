@@ -22,6 +22,9 @@ export const DEFAULT_SETTINGS: FSRSSettings = {
     // Настройка для автоматического добавления кнопки повторения
     auto_add_review_button: true,
 
+    // Целевое число повторений для насыщения цвета тепловой карты
+    heatmap_target_count: 30,
+
     // Паттерны игнорирования файлов и папок
     ignore_patterns: [],
 };

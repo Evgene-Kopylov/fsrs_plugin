@@ -73,6 +73,37 @@ export function renderDisplaySettings(
             });
     });
 
+    // heatmap_target_count
+    const heatmapTargetSetting = new Setting(containerEl)
+        .setName(i18n.t("settings.display.heatmap_target.name"))
+        .setDesc(i18n.t("settings.display.heatmap_target.desc"));
+
+    let heatmapTargetSlider: import("obsidian").SliderComponent;
+    heatmapTargetSetting.addSlider((slider) => {
+        heatmapTargetSlider = slider;
+        slider
+            .setLimits(1, 100, 1)
+            .setValue(plugin.settings.heatmap_target_count)
+            .setDynamicTooltip()
+            .onChange(async (value) => {
+                plugin.settings.heatmap_target_count = value;
+                await plugin.saveSettings();
+            });
+    });
+
+    heatmapTargetSetting.addExtraButton((btn) => {
+        btn.setIcon("reset")
+            .setTooltip("Сбросить")
+            .onClick(async () => {
+                plugin.settings.heatmap_target_count =
+                    DEFAULT_SETTINGS.heatmap_target_count;
+                heatmapTargetSlider.setValue(
+                    DEFAULT_SETTINGS.heatmap_target_count,
+                );
+                await plugin.saveSettings();
+            });
+    });
+
     // custom_button_labels
     new Setting(containerEl)
         .setName(i18n.t("settings.display.custom_button_labels.name"))
