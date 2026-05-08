@@ -95,14 +95,10 @@ export function renderDisplaySettings(
     let heatmapColorPicker: import("obsidian").ColorComponent;
     heatmapSetting.addColorPicker((color) => {
         heatmapColorPicker = color;
-        const accent = getComputedStyle(activeDocument.body)
-            .getPropertyValue("--interactive-accent")
-            .trim();
         color
-            .setValue(plugin.settings.heatmap_color || accent)
+            .setValue(plugin.settings.heatmap_color)
             .onChange(async (value) => {
-                plugin.settings.heatmap_color =
-                    value.toUpperCase() === accent.toUpperCase() ? "" : value;
+                plugin.settings.heatmap_color = value;
                 await plugin.saveSettings();
                 plugin.notifyFsrsTableRenderers();
             });
@@ -118,7 +114,7 @@ export function renderDisplaySettings(
                     DEFAULT_SETTINGS.heatmap_target_count,
                 );
                 plugin.settings.heatmap_color = DEFAULT_SETTINGS.heatmap_color;
-                const accent = getComputedStyle(activeDocument.body)
+                const accent = getComputedStyle(document.documentElement)
                     .getPropertyValue("--interactive-accent")
                     .trim();
                 heatmapColorPicker.setValue(accent);
