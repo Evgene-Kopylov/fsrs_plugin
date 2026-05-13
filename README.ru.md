@@ -4,8 +4,7 @@
 - [🇺🇸](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.md)
 - [🇨🇳](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.zh.md)
 
-**Free Spaced Repetition Scheduler** — современный алгоритм интервального
-повторения в Obsidian.
+**Free Spaced Repetition Scheduler** — современный алгоритм интервального повторения в Obsidian.
 Плагин добавляет интервальное повторение по алгоритму FSRS к заметкам Obsidian.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%23483699.svg?&logo=obsidian&logoColor=white)](https://obsidian.md) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6.svg?&logo=TypeScript&logoColor=white)](https://www.typescriptlang.org/) [![Rust](https://img.shields.io/badge/Rust-000000.svg?&logo=Rust&logoColor=white)](https://www.rust-lang.org/) [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg?)](LICENSE) [![pipeline status](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/badges/main/pipeline.svg)](https://gitlab.com/Evgene-Kopylov/FSRS-plugin) [![DeepSeek](https://img.shields.io/badge/AI-DeepSeek-536DFE.svg)](https://deepseek.com)
