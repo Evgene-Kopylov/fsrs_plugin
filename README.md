@@ -37,7 +37,7 @@ The plugin turns your notes into FSRS-based flashcards for effective memorizatio
 3. Add the repository: `https://github.com/Evgene-Kopylov/fsrs_plugin`
 4. Enable the plugin in **Settings** → **Community plugins**
 
-### Requirements
+### Installation Requirements
 
 - Obsidian v1.12.7 or higher
 - WebAssembly support (enabled by default)
@@ -271,7 +271,7 @@ The project uses GitLab CI/CD for automated build, test, and release:
 
 ### Building from Source
 
-#### Requirements
+#### Build Requirements
 
 - **Node.js** 18+
 - **npm**
