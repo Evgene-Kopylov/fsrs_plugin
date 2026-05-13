@@ -1,7 +1,7 @@
 # FSRS for Obsidian
 
-- [🇷🇺](README.ru.md)
-- [🇺🇸](README.md)
+- [🇷🇺](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.ru.md)
+- [🇺🇸](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.md)
 - [🇨🇳](README.zh.md) <
 
 **Free Spaced Repetition Scheduler** — Obsidian 的现代间隔重复算法。
@@ -105,7 +105,7 @@ LIMIT 30
 - `SELECT`、`WHERE`、`ORDER BY` 中的未知字段 — 错误并指明字段名
 - `SELECT` 中的列顺序保留在显示的表格中
 
-**更多：** [SQL 解析器工作原理](docs/sql-parser.ru.md)
+**更多：** [SQL 解析器工作原理](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/docs/sql-parser.ru.md)
 
 **示例：**
 

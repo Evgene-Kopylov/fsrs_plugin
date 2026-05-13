@@ -1,8 +1,8 @@
 # FSRS для Obsidian
 
 - [🇷🇺](README.ru.md) <
-- [🇺🇸](README.md)
-- [🇨🇳](README.zh.md)
+- [🇺🇸](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.md)
+- [🇨🇳](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.zh.md)
 
 
 **Free Spaced Repetition Scheduler** — современный алгоритм интервального
@@ -108,7 +108,7 @@ LIMIT 30
 - Несуществующее поле в `SELECT`, `WHERE`, `ORDER BY` — ошибка с указанием поля
 - Порядок колонок в `SELECT` сохраняется при отображении
 
-**Подробнее:** [Как работает парсер SQL](docs/sql-parser.ru.md)
+**Подробнее:** [Как работает парсер SQL](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/docs/sql-parser.ru.md)
 
 **Примеры:**
 

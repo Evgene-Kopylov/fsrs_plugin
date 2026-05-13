@@ -1,8 +1,8 @@
 # FSRS for Obsidian
 
-- [🇷🇺](README.ru.md)
+- [🇷🇺](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.ru.md)
 - [🇺🇸](README.md) <
-- [🇨🇳](README.zh.md)
+- [🇨🇳](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/README.zh.md)
 
 **Free Spaced Repetition Scheduler** — a modern spaced repetition algorithm for Obsidian.
 The plugin turns your notes into FSRS-based flashcards for effective memorization.
@@ -105,7 +105,7 @@ LIMIT 30
 - Unknown field in `SELECT`, `WHERE`, `ORDER BY` — error with field name indicated
 - Column order in `SELECT` is preserved in the displayed table
 
-**More:** [How the SQL parser works](docs/sql-parser.ru.md)
+**More:** [How the SQL parser works](https://github.com/Evgene-Kopylov/fsrs_plugin/blob/main/docs/sql-parser.ru.md)
 
 **Examples:**
 
