@@ -120,7 +120,7 @@ LIMIT 20
 ```
 ````
 
-2. All cards sorted by date:
+1. All cards sorted by date:
 
 ````markdown
 ```fsrs-table
