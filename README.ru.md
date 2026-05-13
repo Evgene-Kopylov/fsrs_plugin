@@ -358,8 +358,3 @@ npm run dev
 - [Обсуждение на форуме Obsidian](https://forum.obsidian.md/)
 - [Issues и feature requests](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/-/work_items)
 - [Руководство по использованию fsrs-table](docs/intended_use.ru.md)
-
-***
-
-**Примечание:** Плагин в активной разработке.
-Функциональность может не значительно меняться.

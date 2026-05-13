@@ -347,8 +347,3 @@ Full text: [LICENSE](LICENSE)
 - [Obsidian Forum Discussion](https://forum.obsidian.md/)
 - [Issues & Feature Requests](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/-/work_items)
 - [FSRS Table Usage Guide](docs/intended_use.en.md)
-
-***
-
-**Note:** The plugin is under active development.
-Functionality may change slightly.
