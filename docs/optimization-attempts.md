@@ -39,7 +39,7 @@
 
 Вместо 105k вызовов `app.metadataCache.getFileCache(file)` — читать из `(app.metadataCache as any).metadataCache` (внутренний `Map<string, CachedMetadata>`).
 
-**Результат:** Первая попытка — каст в `Map` (сломало). 
+**Результат:** Первая попытка — каст в `Map` (сломало).
 Вторая — каст в `Record`, доступ по `[file.path]` (105k без frontmatter).
 Третья — `Object.entries`, фильтр .md, итерация по entries (0 карточек).
 Внутренняя структура `metadataCache` не соответствует публичному API `getFileCache`. Откачено.
