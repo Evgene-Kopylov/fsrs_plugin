@@ -347,7 +347,3 @@ npm run dev
 - [Obsidian 论坛讨论](https://forum.obsidian.md/)
 - [Issues 和功能请求](https://gitlab.com/Evgene-Kopylov/FSRS-plugin/-/work_items)
 - [fsrs-table 使用指南](docs/intended_use.zh.md)
-
-***
-
-**注意：** 插件正在积极开发中。功能可能会有小幅变化。
