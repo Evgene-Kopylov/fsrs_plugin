@@ -80,7 +80,7 @@ LIMIT 30
 **Available columns:**
 
 | Field | Description | Notes |
-|-------|-------------|-------|
+| ------- | ------------- | ------- |
 | `file` | card file name | clickable link |
 | `reps` | number of repetitions completed | |
 | `stability` | card stability (S) | FSRS parameter |
@@ -140,7 +140,7 @@ The plugin uses [rs-fsrs](https://crates.io/crates/rs-fsrs) — the official Rus
 **User-configurable** (Settings → FSRS → Algorithm Parameters):
 
 | Parameter | Default | Description |
-|---|---|---|
+| --- | --- | --- |
 | `request_retention` | 0.9 (90%) | Target retention rate |
 | `maximum_interval` | 36500 days | Maximum interval between reviews |
 | `enable_fuzz` | true | Randomize intervals to counter card grouping |
@@ -205,7 +205,7 @@ reviews:
 ### FSRS Algorithm Parameters
 
 | Setting | Description | Default |
-|---------|-------------|---------|
+| --------- | ------------- | --------- |
 | **Request Retention** | Target retention level | 0.9 (90%) |
 | **Maximum Interval** | Max interval (days) | 36500 (~100 years) |
 | **Enable Interval Fuzz** | Randomize intervals (±5%) | Enabled |
@@ -213,20 +213,20 @@ reviews:
 ### Default Settings for New Cards
 
 | Setting | Description | Default |
-|---------|-------------|---------|
+| --------- | ------------- | --------- |
 | **Initial Stability** | Initial stability | 0.0 |
 | **Initial Difficulty** | Initial difficulty for new cards | 0.0 |
 
 ### Display Settings
 
 | Setting | Description | Default |
-|---------|-------------|---------|
+| --------- | ------------- | --------- |
 | **Auto Add Review Button** | Automatically add review button | Disabled |
 
 ### Filter Settings
 
 | Setting | Description | Example |
-|---------|-------------|---------|
+| --------- | ------------- | --------- |
 | **Ignore Patterns** | Ignore patterns | `.obsidian/`, `templates/` |
 
 ## 🧠 The FSRS Algorithm

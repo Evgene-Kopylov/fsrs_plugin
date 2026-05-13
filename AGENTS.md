@@ -69,7 +69,7 @@ Task: change `const port = 3000;` to `const port = 8080;`
 
 ✅ Correct `old_text`:
 
-```
+```javascript
 const express = require('express');
 const app = express();
 const port = 3000;
@@ -81,7 +81,7 @@ app.listen(port, () => {
 
 ✅ Correct `new_text`:
 
-```
+```javascript
 const express = require('express');
 const app = express();
 const port = 8080;
@@ -166,7 +166,7 @@ npm run build
 - Source in `src/`. `main.ts` small → plugin lifecycle (load, unload, register commands).
 - **Example structure**:
 
-  ```
+  ```text
   src/
     main.ts
     settings.ts
@@ -195,7 +195,7 @@ npm run build
 
 - Manual test: copy `main.js`, `manifest.json`, `styles.css` (if any) to:
 
-  ```
+  ```text
   <Vault>/.obsidian/plugins/<plugin-id>/
   ```
 
@@ -312,7 +312,7 @@ Follow Obsidian's **Developer Policies** + **Plugin Guidelines**:
 
 ## Agent do/don't
 
-**Do**
+### Do
 
 - Add commands with stable IDs (don't rename after release).
 - Provide defaults + validation in settings.
@@ -320,7 +320,7 @@ Follow Obsidian's **Developer Policies** + **Plugin Guidelines**:
 - Use `this.register*` helpers for everything needing cleanup.
 - **ОБЯЗАТЕЛЬНО** всю логику FSRS держать в Rust; TS только вызывает WASM и кэширует результаты.
 
-**Don't**
+### Don't
 
 - Network calls without obvious user-facing reason + docs.
 - Features requiring cloud services without clear disclosure + explicit opt-in.
