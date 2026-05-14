@@ -68,11 +68,11 @@ OR
 ### Колонки и алиасы
 
 ```sql
-SELECT file, difficulty as "D", date_format(due, '%d.%m.%Y') as "Дата"
+SELECT file, d as "D", date_format(due, '%d.%m.%Y') as "Дата"
 ```
 
 - `file` — просто поле
-- `difficulty as "D"` — поле с заголовком «D»
+- `d as "D"` — поле difficulty с заголовком «D»
 - `date_format(due, '%d.%m.%Y')` — поле `due`, отформатированное по шаблону, с заголовком «Дата»
 
 `SELECT *` раскрывается во все 9 доступных полей: `file`, `reps`, `stability`, `difficulty`, `retrievability`, `due`, `state`, `elapsed`, `scheduled`.
