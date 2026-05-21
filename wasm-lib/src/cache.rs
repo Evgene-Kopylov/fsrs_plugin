@@ -706,7 +706,7 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
     let recalc_log = if params_for_recalc.is_some() {
         let recalc_ms = (chrono::Utc::now() - recalc_start).num_milliseconds();
         let mut msg = format!(
-            "🔄 recalc: {}/{} за {:.3} с | now={} | TTL min={}s div={}",
+            "🖩 recalc: {}/{} за {:.3} с | now={} | TTL min={}s div={}",
             recalc_count,
             total_cards,
             recalc_ms as f64 / 1000.0,
