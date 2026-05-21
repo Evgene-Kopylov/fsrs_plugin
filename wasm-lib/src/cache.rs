@@ -661,7 +661,7 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
 
     // TTL-пересчёт: для каждой карточки проверяем, не истёк ли TTL
     let params_for_recalc = cache.params.clone();
-    let mut debug_sample: Option<(String, i64, i64, f64)> = None; // (due, age_sec, ttl_sec) первой необновлённой
+    let mut debug_sample: Option<(String, i64, i64)> = None; // (due, age_sec, ttl_sec) первой необновлённой
     match &params_for_recalc {
         Some(params) => {
             for cached in cache.cards.values_mut() {
@@ -673,7 +673,7 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
                 let ttl_seconds = params
                     .min_recalc_ttl_seconds
                     .max(distance_seconds / params.recalc_ttl_divisor);
-                let age_seconds = (now - cached.last_recalc_at).num_seconds();
+                let age_seconds = (now - cached.last_recalc_at).num_seconds().abs();
 
                 if age_seconds > ttl_seconds as i64 {
                     // Пересчитываем состояние
@@ -706,7 +706,7 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
     let recalc_log = if params_for_recalc.is_some() {
         let recalc_ms = (chrono::Utc::now() - recalc_start).num_milliseconds();
         let mut msg = format!(
-            "🔄 FSRS recalc: {}/{} за {:.3} с | now={} | TTL min={}s div={}",
+            "🔄 recalc: {}/{} за {:.3} с | now={} | TTL min={}s div={}",
             recalc_count,
             total_cards,
             recalc_ms as f64 / 1000.0,
