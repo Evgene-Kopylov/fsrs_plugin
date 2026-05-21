@@ -759,11 +759,18 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
         now_iso,
     ) {
         Ok(result) => {
-            let mut json = serde_json::to_value(&result).unwrap_or(serde_json::json!({
-                "cards": [],
-                "total_count": 0,
-                "errors": ["serialization error"]
-            }));
+            // Сохраняем ошибки фильтрации, чтобы не потерять при ошибке сериализации
+            let result_errors = result.errors.clone();
+            let mut json = serde_json::to_value(&result).unwrap_or_else(|e| {
+                log_error!("FSRS cache: ошибка сериализации результата: {}", e);
+                let mut errs = result_errors;
+                errs.push(format!("ошибка сериализации: {}", e));
+                serde_json::json!({
+                    "cards": [],
+                    "total_count": 0,
+                    "errors": errs
+                })
+            });
             if let Some(log) = recalc_log {
                 json["recalc_log"] = serde_json::Value::String(log);
             }
