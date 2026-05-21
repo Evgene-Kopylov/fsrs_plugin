@@ -663,8 +663,17 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
     match &params_for_recalc {
         Some(params) => {
             for cached in cache.cards.values_mut() {
-                // Вычисляем расстояние от due до now в секундах
-                let due_dt = parse_datetime_flexible(&cached.state.due).unwrap_or(now);
+                // Парсим due. Невалидная дата — ошибка данных, пропускаем карточку
+                let due_dt = match parse_datetime_flexible(&cached.state.due) {
+                    Some(dt) => dt,
+                    None => {
+                        log_error!(
+                            "FSRS cache: невалидная дата due '{}', пропуск пересчёта",
+                            cached.state.due,
+                        );
+                        continue;
+                    }
+                };
                 let distance_seconds = (due_dt - now).num_seconds().abs() as f64;
 
                 // TTL = max(MIN_TTL, distance / DIVISOR)
