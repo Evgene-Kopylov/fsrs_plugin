@@ -270,7 +270,9 @@ export class FsrsCache {
         };
 
         if (raw.recalc_log) {
-            console.log(raw.recalc_log);
+            console.log("[v5]", raw.recalc_log);
+        } else {
+            console.log("[v5] recalc_log отсутствует");
         }
 
         const cards: CachedCard[] = raw.cards.map((item) => ({
