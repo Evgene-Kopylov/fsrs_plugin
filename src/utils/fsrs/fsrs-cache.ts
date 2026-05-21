@@ -151,7 +151,14 @@ export class FsrsCache {
             min_recalc_ttl_seconds: MIN_RECALC_TTL_SECONDS,
             recalc_ttl_divisor: RECALC_TTL_DIVISOR,
         };
-        wasm.set_cache_params(JSON.stringify(params));
+        const raw = wasm.set_cache_params(JSON.stringify(params));
+        const result = JSON.parse(raw) as { ok: boolean; error?: string };
+        if (!result.ok) {
+            console.error(
+                "FSRS: ошибка установки параметров кэша:",
+                result.error,
+            );
+        }
     }
 
     /**
@@ -271,8 +278,6 @@ export class FsrsCache {
 
         if (raw.recalc_log) {
             console.log(raw.recalc_log);
-        } else {
-            console.log("⚠️ recalc_log отсутствует");
         }
 
         const cards: CachedCard[] = raw.cards.map((item) => ({
