@@ -9,11 +9,11 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
+use crate::log_error;
 use crate::table_processing::types::TableParams;
 use crate::types::{CardData, ComputedState};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsValue;
-use crate::log_error;
 
 // ---------------------------------------------------------------------------
 // Структуры данных
@@ -108,13 +108,11 @@ pub fn set_cache_params(params_json: &str) -> String {
             serde_json::to_string(&serde_json::json!({"ok": true}))
                 .unwrap_or_else(|_| r#"{"ok":true}"#.to_string())
         }
-        Err(e) => {
-            serde_json::to_string(&serde_json::json!({
-                "ok": false,
-                "error": format!("Ошибка парсинга параметров: {}", e)
-            }))
-            .unwrap_or_else(|_| r#"{"ok":false,"error":"serialization error"}"#.to_string())
-        }
+        Err(e) => serde_json::to_string(&serde_json::json!({
+            "ok": false,
+            "error": format!("Ошибка парсинга параметров: {}", e)
+        }))
+        .unwrap_or_else(|_| r#"{"ok":false,"error":"serialization error"}"#.to_string()),
     }
 }
 
@@ -622,8 +620,8 @@ fn compute_month_positions(start: chrono::NaiveDate, weeks: usize) -> Vec<serde_
 /// }
 /// ```
 pub fn query_cards(params_json: &str, now_iso: &str) -> String {
-    use chrono::{DateTime, Utc};
     use crate::json_parsing::parse_datetime_flexible;
+    use chrono::{DateTime, Utc};
 
     // Парсим параметры таблицы
     let table_params: TableParams = match serde_json::from_str(params_json) {
@@ -693,7 +691,8 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
                     cached.last_recalc_at = now;
                     recalc_count += 1;
                 } else if debug_sample.is_none() && age_seconds > 0 {
-                    debug_sample = Some((cached.state.due.clone(), age_seconds, ttl_seconds as i64));
+                    debug_sample =
+                        Some((cached.state.due.clone(), age_seconds, ttl_seconds as i64));
                 }
             }
         }
@@ -711,8 +710,14 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
             total_cards,
             recalc_ms as f64 / 1000.0,
             now.format("%Y-%m-%d %H:%M:%S"),
-            params_for_recalc.as_ref().map(|p| p.min_recalc_ttl_seconds).unwrap_or(0.0),
-            params_for_recalc.as_ref().map(|p| p.recalc_ttl_divisor).unwrap_or(0.0),
+            params_for_recalc
+                .as_ref()
+                .map(|p| p.min_recalc_ttl_seconds)
+                .unwrap_or(0.0),
+            params_for_recalc
+                .as_ref()
+                .map(|p| p.recalc_ttl_divisor)
+                .unwrap_or(0.0),
         );
         if let Some((due, age, ttl)) = debug_sample {
             msg.push_str(&format!(
@@ -739,7 +744,10 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
 
     // Вызываем filter_and_sort_cards_with_states
     match crate::table_processing::filtering::filter_and_sort_cards_with_states(
-        &pairs, &table_params, "{}", now_iso,
+        &pairs,
+        &table_params,
+        "{}",
+        now_iso,
     ) {
         Ok(result) => {
             let mut json = serde_json::to_value(&result).unwrap_or(serde_json::json!({
@@ -753,7 +761,7 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
             serde_json::to_string(&json).unwrap_or_else(|_| {
                 r#"{"cards":[],"total_count":0,"errors":["serialization error"]}"#.to_string()
             })
-        },
+        }
         Err(e) => serde_json::to_string(&serde_json::json!({
             "cards": [],
             "total_count": 0,

@@ -11,10 +11,7 @@ pub fn start() {
         } else {
             "неизвестная ошибка WASM"
         };
-        web_sys::console::error_2(
-            &"FSRS WASM panic:".into(),
-            &msg.into(),
-        );
+        web_sys::console::error_2(&"FSRS WASM panic:".into(), &msg.into());
     }));
 }
 
