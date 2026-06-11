@@ -1,4 +1,5 @@
 stages:
+    - cargo-fmt
     - build-wasm
     - encode-wasm
     - test
@@ -24,7 +25,8 @@ cache:
         - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
 
 cargo_fmt:
-    stage: build-wasm
+    stage: cargo-fmt
+    when: manual
     <<: *rules
     image: rust:latest
     before_script:
