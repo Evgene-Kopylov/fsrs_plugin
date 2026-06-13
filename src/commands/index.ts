@@ -109,8 +109,10 @@ export function registerCommands(plugin: FsrsPlugin): void {
         id: "retire-card",
         name: commandEmojiText("commands.retire_card"),
         callback: async () => {
-            await retireCurrentCard(plugin.app, () =>
-                plugin.notifyFsrsTableRenderers(),
+            await retireCurrentCard(
+                plugin.app,
+                (path) => plugin.rescanFile(path),
+                () => plugin.notifyFsrsTableRenderers(),
             );
         },
     });

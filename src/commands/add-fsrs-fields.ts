@@ -14,6 +14,7 @@ import type { FsrsPluginSettings } from "../settings/types";
 export async function addFsrsFieldsToCurrentFile(
     app: App,
     settings?: FsrsPluginSettings,
+    rescanFile?: (path: string) => Promise<void>,
 ): Promise<void> {
     try {
         // Получаем активный файл
@@ -57,6 +58,7 @@ export async function addFsrsFieldsToCurrentFile(
                     );
                 });
                 showNotice("notices.card_activated");
+                if (rescanFile) await rescanFile(activeFile.path);
                 return;
             }
 

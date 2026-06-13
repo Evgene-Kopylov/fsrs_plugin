@@ -1,11 +1,24 @@
 # Вывод записи из повторений
 
-## Что
+## Этап 1 — поле retired и исключение из выборки
 
-Флаг `fsrs_retired: true` в YAML. Карточка в кэше, расчёты и выдача пропускаются.
+- `types.rs` — `retired: bool` в `CardData`, `#[serde(default)]`
+- `yaml_parsing.rs` — парсинг `fsrs_retired` из YAML в `card.retired`
+- `AVAILABLE_FIELDS` — `retired` доступен в SELECT, WHERE, ORDER BY
+- `CardWithComputedFields.retired` — вычисляемое поле
+- `evaluator` — `retired` как числовое (0/1)
+- `query_cards` — умолчание `WHERE retired = 0` когда WHERE не указан
+- `get_heatmap_data`/`get_heatmap_reviews` — исключают retired
+- TTL-пересчёт — пропускает retired
+- `card_to_yaml` — вырезает `retired` при сериализации
+- TS: `retired?: boolean` в `CardData`, `formatFieldValue` для retired
+- TS: интеграционный тест — retired-карточка не попадает в выборку
 
-## Как
+## Этап 2 — команды и UI
 
-- Rust: `CardData.retired: bool`, парсинг из YAML, исключение в `query_cards`/`get_heatmap_*`
-- TS: команда retire, кнопка disabled для retired
-- Ре-активация через команду добавления карточки
+- `commands/toggle-retire.ts` — команда retire (флаг + рескан + notifyRenderers)
+- `commands/add-fsrs-fields.ts` — реактивация (убирает флаг + рескан)
+- `commands/index.ts` — регистрация `retire-card`
+- `main.ts` — `rescanFile`
+- `ui/review-button-renderer.ts` — кнопка disabled для retired
+- `locales` — все строки

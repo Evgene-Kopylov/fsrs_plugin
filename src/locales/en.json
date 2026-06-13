@@ -79,7 +79,8 @@
             "due": "Due",
             "state": "State",
             "elapsed": "Elapsed",
-            "scheduled": "Scheduled"
+            "scheduled": "Scheduled",
+            "retired": "Retired"
         },
         "states": {
             "New": "New",

@@ -762,13 +762,26 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
     };
 
     // Собираем пары (CardData, ComputedState) для фильтрации/сортировки
-    // Исключаем retired-карточки из результатов
     let pairs: Vec<(crate::types::CardData, crate::types::ComputedState)> = cache
         .cards
         .values()
-        .filter(|cached| !cached.card.retired)
         .map(|cached| (cached.card.clone(), cached.state.clone()))
         .collect();
+
+    // Если нет WHERE — по умолчанию исключаем retired
+    let table_params = if table_params.where_condition.is_none() {
+        use crate::table_processing::parsing::{ComparisonOp, Expression, Value};
+        TableParams {
+            where_condition: Some(Expression::Comparison {
+                field: "retired".to_string(),
+                operator: ComparisonOp::Equal,
+                value: Value::Number(0.0),
+            }),
+            ..table_params
+        }
+    } else {
+        table_params
+    };
 
     // Освобождаем блокировку перед фильтрацией (filter_and_sort не требует кэша)
     drop(cache);

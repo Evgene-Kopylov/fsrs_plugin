@@ -2,9 +2,6 @@ import { App } from "obsidian";
 import { showNotice } from "../utils/notice";
 import { extractFrontmatterWithMatch } from "../utils/fsrs-helper";
 
-/**
- * Проверяет, есть ли поле reviews в frontmatter (без вызова WASM).
- */
 function hasReviewsField(frontmatter: string): boolean {
     return /^reviews\s*:/m.test(frontmatter);
 }
@@ -21,6 +18,7 @@ function isRetired(frontmatter: string): boolean {
  */
 export async function retireCurrentCard(
     app: App,
+    rescanFile: (path: string) => Promise<void>,
     notifyRenderers: () => void,
 ): Promise<void> {
     const activeFile = app.workspace.getActiveFile();
@@ -67,6 +65,7 @@ export async function retireCurrentCard(
         return before + "---\n" + updatedContent + "\n---" + after;
     });
 
+    await rescanFile(activeFile.path);
     notifyRenderers();
     showNotice("notices.card_retired");
 }
