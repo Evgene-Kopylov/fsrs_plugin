@@ -37,6 +37,29 @@ export async function addFsrsFieldsToCurrentFile(
                 showNotice("notices.frontmatter_empty");
                 return;
             }
+
+            // Реактивация: если карточка выведена — убираем флаг
+            if (/^fsrs_retired\s*:\s*true\s*$/m.test(existingContent)) {
+                await app.vault.process(activeFile, (data) => {
+                    const match = extractFrontmatterWithMatch(data);
+                    if (!match) return data;
+
+                    const before = data.substring(0, match.match.index);
+                    const after = data.substring(
+                        match.match.index + match.match[0].length,
+                    );
+
+                    const lines = match.content
+                        .split("\n")
+                        .filter((line) => !/^fsrs_retired\s*:/.test(line));
+                    return (
+                        before + "---\n" + lines.join("\n") + "\n---" + after
+                    );
+                });
+                showNotice("notices.card_activated");
+                return;
+            }
+
             if (/^reviews\s*:/m.test(existingContent)) {
                 showNotice("notices.fsrs_fields_exists");
                 return;

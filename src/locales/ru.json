@@ -79,6 +79,7 @@
         "add_fsrs_fields": "Добавить поля FSRS в шапку файла",
         "review_current_card": "Повторить текущую карточку",
         "delete_last_review": "Удалить последнее повторение карточки",
+        "retire_card": "Вывести карточку из повторений",
         "show_fsrs_help": "Показать справку по синтаксису fsrs-table",
         "show_review_history": "Показать историю повторений",
         "insert_review_button": "Вставить блок кнопки повторения",
