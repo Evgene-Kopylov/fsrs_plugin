@@ -23,8 +23,7 @@
         "review_with_rating": "Повторение: {rating}",
         "review_card": "Повторить карточку",
         "error_loading": "Ошибка загрузки",
-        "history_tooltip": "История повторений",
-        "retired": "Выведена из повторений"
+        "history_tooltip": "История повторений"
     },
     "history": {
         "title": "История повторений: {file}",

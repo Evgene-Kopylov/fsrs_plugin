@@ -145,15 +145,6 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
             }
 
             const card = parseResult.card;
-
-            // Проверяем, выведена ли карточка из повторений
-            if (card.retired) {
-                this.mainButton.textContent = i18n.t("reviewButton.retired");
-                this.mainButton.disabled = true;
-                this.updateButtonClass("not-fsrs");
-                return;
-            }
-
             this.pills.render(card.reviews);
             const isDue = isCardDue(card, this.plugin.settings);
 

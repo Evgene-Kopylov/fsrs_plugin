@@ -23,8 +23,7 @@
         "review_with_rating": "Review: {rating}",
         "review_card": "Review card",
         "error_loading": "Loading error",
-        "history_tooltip": "Review history",
-        "retired": "Retired from reviews"
+        "history_tooltip": "Review history"
     },
     "notices": {
         "no_active_file": "No active file",

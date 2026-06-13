@@ -20,5 +20,4 @@
 - `commands/add-fsrs-fields.ts` — реактивация (убирает флаг + рескан)
 - `commands/index.ts` — регистрация `retire-card`
 - `main.ts` — `rescanFile`
-- `ui/review-button-renderer.ts` — кнопка disabled для retired
 - `locales` — все строки
