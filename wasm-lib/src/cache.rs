@@ -436,29 +436,16 @@ pub fn get_heatmap_data(now_iso: &str, weeks: usize, locale: &str) -> String {
     let total_days = (weeks * 7) as i64;
     let start_date = end_date - Duration::days(total_days - 1);
 
-    // Собираем повторения из кэша: дата → количество (без retired)
+    // Собираем повторения из кэша: дата → количество
     let cache = global_cache();
     let cache = cache.lock().unwrap();
-
-    // Строим карту count_by_date из не-retired карточек
-    let mut count_by_date: std::collections::HashMap<String, u32> =
-        std::collections::HashMap::new();
-    for cached in cache.cards.values() {
-        if cached.card.retired {
-            continue;
-        }
-        for session in &cached.card.reviews {
-            let date_str: String = session.date.chars().take(10).collect();
-            *count_by_date.entry(date_str).or_default() += 1;
-        }
-    }
 
     // Строим ячейки
     let mut cells: Vec<serde_json::Value> = Vec::with_capacity(weeks * 7);
     let mut d = start_date;
     while d <= end_date {
         let date_str = d.format("%Y-%m-%d").to_string();
-        let count = count_by_date.get(&date_str).copied().unwrap_or(0);
+        let count = cache.count_by_date.get(&date_str).copied().unwrap_or(0);
         let level = color_level(count);
         let future = d > now;
 
@@ -527,9 +514,6 @@ pub fn get_heatmap_reviews(now_iso: &str, weeks: usize) -> String {
 
     let mut result: serde_json::Map<String, serde_json::Value> = serde_json::Map::new();
     for (file_path, cached) in cache.cards.iter() {
-        if cached.card.retired {
-            continue;
-        }
         for session in &cached.card.reviews {
             let date_str: String = session.date.chars().take(10).collect();
             let d = match NaiveDate::parse_from_str(&date_str, "%Y-%m-%d") {
@@ -679,10 +663,6 @@ pub fn query_cards(params_json: &str, now_iso: &str) -> String {
     match &params_for_recalc {
         Some(params) => {
             for cached in cache.cards.values_mut() {
-                // Пропускаем retired-карточки — не пересчитываем
-                if cached.card.retired {
-                    continue;
-                }
                 // Парсим due. Невалидная дата — ошибка данных, пропускаем карточку
                 let due_dt = match parse_datetime_flexible(&cached.state.due) {
                     Some(dt) => dt,
