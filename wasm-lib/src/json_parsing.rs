@@ -92,11 +92,10 @@ pub fn create_default_card() -> CardData {
     }
 }
 
-/// Получает YAML строку для новой карточки
+/// Получает YAML строку для новой карточки (без поля retired)
 pub fn get_fsrs_yaml() -> String {
-    use serde_yaml;
     let card = create_default_card();
-    serde_yaml::to_string(&card).unwrap_or_else(|_| "reviews: []".to_string())
+    crate::yaml_parsing::card_to_yaml(&card)
 }
 
 /// Получает текущее время в формате ISO 8601

@@ -56,8 +56,8 @@ pub fn get_fsrs_yaml_after_review(
         retired: false,
     });
 
-    // Сериализуем в YAML
-    serde_yaml::to_string(&card).unwrap_or_else(|_| "reviews: []".to_string())
+    // Сериализуем в YAML (без поля retired)
+    crate::yaml_parsing::card_to_yaml(&card)
 }
 
 #[cfg(test)]

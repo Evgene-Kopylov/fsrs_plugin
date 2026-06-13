@@ -553,9 +553,8 @@ mod tests {
 
     #[test]
     fn test_retired_equals_zero_filters_active() {
-        let card = create_test_card();
-        // create_test_card has retired: None, which means MissingField → error
-        // Use a card with explicit retired field
+        // create_test_card имеет retired: None → MissingField → ошибка
+        // Используем карточку с явным retired: Some(false)
         let active = CardWithComputedFields {
             retired: Some(false),
             ..create_test_card()
