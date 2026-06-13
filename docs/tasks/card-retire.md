@@ -8,4 +8,4 @@
 
 - Rust: `CardData.retired: bool`, парсинг из YAML, исключение в `query_cards`/`get_heatmap_*`
 - TS: команда retire, кнопка disabled для retired
-- Ре-активация через команду добавленя крточки.
+- Ре-активация через команду добавления карточки
