@@ -221,6 +221,13 @@ async function reviewCardByFile(
     } else {
         showNotice("notices.card_reviewed", { rating });
     }
+
+    // Обновляем кэш WASM немедленно, не дожидаясь асинхронного modify-события.
+    // Иначе хитмап и таблицы получат уведомление до обновления кэша и покажут старые данные.
+    const state = computeCardState(updatedCard, plugin.settings);
+    plugin.cache.addOrUpdateCards([
+        { filePath: file.path, card: updatedCard, state },
+    ]);
     plugin.notifyFsrsTableRenderers();
 
     return rating;
