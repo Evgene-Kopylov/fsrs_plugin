@@ -120,7 +120,7 @@ export async function addFsrsFieldsToCurrentFile(
                     }
                 }
                 newContent =
-                    updatedFrontmatter + buttonBlock + afterFrontmatter;
+                    updatedFrontmatter + "\n" + buttonBlock + afterFrontmatter;
             } else {
                 let buttonBlock = "";
                 if (settings?.auto_add_review_button) {
