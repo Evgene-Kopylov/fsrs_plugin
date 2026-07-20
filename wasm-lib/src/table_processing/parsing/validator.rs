@@ -5,7 +5,11 @@ use log::debug;
 
 use super::Expression;
 use super::ParseError;
+use super::Value;
 use crate::table_processing::types::{TableParams, is_valid_table_field};
+
+/// Допустимые поля для функций в WHERE
+const FUNCTION_FIELDS: &[&str] = &["file.tags"];
 
 /// Рекурсивно собирает все поля из выражения WHERE
 fn collect_fields_from_expression(expr: &Expression) -> Vec<String> {
@@ -17,6 +21,14 @@ fn collect_fields_from_expression(expr: &Expression) -> Vec<String> {
         Expression::Logical { left, right, .. } => {
             fields.extend(collect_fields_from_expression(left));
             fields.extend(collect_fields_from_expression(right));
+        }
+        Expression::FunctionCall { args, .. } => {
+            if let Some(Value::String(field_ref)) = args.first() {
+                fields.push(field_ref.clone());
+            }
+        }
+        Expression::Not(expr) => {
+            fields.extend(collect_fields_from_expression(expr));
         }
     }
     fields
@@ -60,7 +72,7 @@ pub fn validate_table_params(params: &TableParams) -> Result<(), ParseError> {
     if let Some(condition) = &params.where_condition {
         let where_fields = collect_fields_from_expression(condition);
         for field in where_fields {
-            if !is_valid_table_field(&field) {
+            if !is_valid_table_field(&field) && !FUNCTION_FIELDS.contains(&field.as_str()) {
                 return Err(ParseError::Syntax(format!(
                     "Неизвестное поле в WHERE: '{}'",
                     field

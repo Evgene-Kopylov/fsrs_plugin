@@ -37,6 +37,7 @@ export function parseCardDataFromFrontmatter(
                 rating: number;
             }>;
             retired?: boolean;
+            tags?: string[];
         }
 
         // Парсим JSON результат из WASM
@@ -89,6 +90,7 @@ export function parseCardDataFromFrontmatter(
             reviews,
             filePath,
             retired: parsedCard.retired,
+            tags: parsedCard.tags,
         };
 
         return {

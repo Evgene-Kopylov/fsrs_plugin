@@ -42,6 +42,29 @@ interface RefreshableRenderer {
 }
 
 /**
+ * Чистая функция: собирает теги из metadataCache.tags и frontmatter.tags.
+ */
+export function collectTags(
+    fileCacheTags: Array<{ tag: string }> | null | undefined,
+    frontmatterTags: unknown,
+): string[] {
+    const items: string[] = [];
+    if (fileCacheTags) {
+        for (const t of fileCacheTags) items.push(t.tag.toLowerCase());
+    }
+    if (frontmatterTags) {
+        const raw: string[] = Array.isArray(frontmatterTags)
+            ? frontmatterTags.filter((v): v is string => typeof v === 'string')
+            : typeof frontmatterTags === 'string' ? [frontmatterTags] : [];
+        for (const s of raw) {
+            const tag = s.trim().toLowerCase();
+            items.push(tag.startsWith('#') ? tag : '#' + tag);
+        }
+    }
+    return items.filter(v => v.length > 1);
+}
+
+/**
  * Основной класс плагина FSRS для Obsidian
  * Интегрирует алгоритм интервального повторения FSRS в Obsidian
  */
@@ -319,6 +342,7 @@ export default class FsrsPlugin extends Plugin {
                     reviews,
                     filePath: file.path,
                     retired: cachedFrontmatter.fsrs_retired === true,
+                    tags: collectTags(fileCache?.tags, cachedFrontmatter.tags),
                 };
                 const state = computeCardState(card, this.settings);
                 batch.push({
@@ -428,6 +452,9 @@ export default class FsrsPlugin extends Plugin {
                 filePath,
             );
             if (parseResult.success && parseResult.card) {
+                // Объединяем теги: Rust-парсер (фронтматтер) + metadataCache (inline)
+                const fc = this.app.metadataCache.getFileCache(file);
+                parseResult.card.tags = collectTags(fc?.tags, parseResult.card.tags);
                 const state = computeCardState(parseResult.card, this.settings);
                 this.cache.addOrUpdateCards([
                     { filePath, card: parseResult.card, state },

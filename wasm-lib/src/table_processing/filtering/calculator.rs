@@ -33,6 +33,7 @@ pub struct CardWithComputedFields {
     pub scheduled: Option<f64>,
     /// Дополнительные вычисленные поля
     pub additional_fields: HashMap<String, serde_json::Value>,
+    pub tags: Option<Vec<String>>,
 }
 
 pub fn compute_fields_from_state(
@@ -68,6 +69,11 @@ pub fn compute_fields_from_state(
         elapsed,
         scheduled: Some(state.scheduled_days as f64),
         additional_fields: HashMap::new(),
+        tags: if card.tags.is_empty() {
+            None
+        } else {
+            Some(card.tags.clone())
+        },
     };
 
     // Добавляем lapses в дополнительные поля
