@@ -452,6 +452,9 @@ export default class FsrsPlugin extends Plugin {
                 filePath,
             );
             if (parseResult.success && parseResult.card) {
+                // Объединяем теги: Rust-парсер (фронтматтер) + metadataCache (inline)
+                const fc = this.app.metadataCache.getFileCache(file);
+                parseResult.card.tags = collectTags(fc?.tags, parseResult.card.tags);
                 const state = computeCardState(parseResult.card, this.settings);
                 this.cache.addOrUpdateCards([
                     { filePath, card: parseResult.card, state },
