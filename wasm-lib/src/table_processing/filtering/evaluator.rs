@@ -107,16 +107,23 @@ fn evaluate_contains(
         _ => return Ok(false),
     };
 
-    if field_ref != "file.tags" {
+    if field_ref != "file.tags" && field_ref != "file.frontmatter_tags" {
         return Err(EvaluationError::UnknownField(format!(
-            "Неизвестное поле для contains(): {}. Доступно только file.tags",
+            "Неизвестное поле для contains(): {}. Доступно file.tags, file.frontmatter_tags",
             field_ref
         )));
     }
 
-    let tags = match &card.tags {
-        Some(t) => t,
-        None => return Ok(false),
+    let tags = if field_ref == "file.frontmatter_tags" {
+        match &card.frontmatter_tags {
+            Some(t) => t,
+            None => return Ok(false),
+        }
+    } else {
+        match &card.tags {
+            Some(t) => t,
+            None => return Ok(false),
+        }
     };
 
     let query_lower = query.to_lowercase();
@@ -338,6 +345,7 @@ mod tests {
             scheduled: Some(30.2),
             additional_fields: std::collections::HashMap::new(),
             tags: None,
+            frontmatter_tags: None,
         }
     }
 

@@ -343,6 +343,7 @@ export default class FsrsPlugin extends Plugin {
                     filePath: file.path,
                     retired: cachedFrontmatter.fsrs_retired === true,
                     tags: collectTags(fileCache?.tags, cachedFrontmatter.tags),
+                    frontmatter_tags: collectTags(null, cachedFrontmatter.tags),
                 };
                 const state = computeCardState(card, this.settings);
                 batch.push({

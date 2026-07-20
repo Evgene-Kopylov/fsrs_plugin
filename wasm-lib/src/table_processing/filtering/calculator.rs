@@ -33,7 +33,10 @@ pub struct CardWithComputedFields {
     pub scheduled: Option<f64>,
     /// Дополнительные вычисленные поля
     pub additional_fields: HashMap<String, serde_json::Value>,
+    /// Все теги (frontmatter + inline, с авто-родителями от Obsidian)
     pub tags: Option<Vec<String>>,
+    /// Только теги из YAML фронтматтера (без inline, без авто-родителей)
+    pub frontmatter_tags: Option<Vec<String>>,
 }
 
 pub fn compute_fields_from_state(
@@ -73,6 +76,11 @@ pub fn compute_fields_from_state(
             None
         } else {
             Some(card.tags.clone())
+        },
+        frontmatter_tags: if card.frontmatter_tags.is_empty() {
+            None
+        } else {
+            Some(card.frontmatter_tags.clone())
         },
     };
 

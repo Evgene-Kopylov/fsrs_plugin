@@ -619,7 +619,7 @@ fn compute_month_positions(start: chrono::NaiveDate, weeks: usize) -> Vec<serde_
 ///   "errors": []
 /// }
 /// ```
-
+///
 /// Рекурсивно проверяет, содержит ли выражение поле с указанным именем.
 fn expression_contains_field(
     expr: &crate::table_processing::parsing::Expression,
@@ -902,6 +902,7 @@ mod tests {
             file_path: Some(file_path.to_string()),
             retired: false,
             tags: Vec::new(),
+            frontmatter_tags: Vec::new(),
         };
         let state = ComputedState {
             due: due.to_string(),
@@ -988,6 +989,7 @@ mod tests {
             file_path: Some("t_update_original.md".to_string()),
             retired: false,
             tags: Vec::new(),
+            frontmatter_tags: Vec::new(),
         };
         let state = ComputedState {
             due: "2026-07-01T10:00:00Z".to_string(),
@@ -1294,6 +1296,7 @@ mod tests {
             file_path: Some("t_qsort_a.md".to_string()),
             retired: false,
             tags: Vec::new(),
+            frontmatter_tags: Vec::new(),
         };
         let state_a = ComputedState {
             due: "2026-06-01T10:00:00Z".to_string(),
@@ -1314,6 +1317,7 @@ mod tests {
             file_path: Some("t_qsort_b.md".to_string()),
             retired: false,
             tags: Vec::new(),
+            frontmatter_tags: Vec::new(),
         };
         let state_b = ComputedState {
             due: "2026-06-05T10:00:00Z".to_string(),
@@ -1334,6 +1338,7 @@ mod tests {
             file_path: Some("t_qsort_c.md".to_string()),
             retired: false,
             tags: Vec::new(),
+            frontmatter_tags: Vec::new(),
         };
         let state_c = ComputedState {
             due: "2026-06-10T10:00:00Z".to_string(),

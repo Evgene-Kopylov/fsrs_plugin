@@ -9,7 +9,7 @@ use super::Value;
 use crate::table_processing::types::{TableParams, is_valid_table_field};
 
 /// Допустимые поля для функций в WHERE
-const FUNCTION_FIELDS: &[&str] = &["file.tags"];
+const FUNCTION_FIELDS: &[&str] = &["file.tags", "file.frontmatter_tags"];
 
 /// Рекурсивно собирает все поля из выражения WHERE
 fn collect_fields_from_expression(expr: &Expression) -> Vec<String> {
