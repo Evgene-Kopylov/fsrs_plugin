@@ -32,7 +32,7 @@ mod types;
 mod yaml_parsing;
 
 #[cfg(test)]
-mod cache_tests;
+mod tests_cache;
 
 // Функция для получения YAML строки для новой карточки
 #[wasm_bindgen]
