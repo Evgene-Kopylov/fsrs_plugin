@@ -1,7 +1,7 @@
 # Рефакторинг больших модулей
 
-- [ ] `wasm-lib/src/cache.rs` (1495 строк)
-- [ ] `src/main.ts` (683 строки)
+- [x] `wasm-lib/src/cache.rs` (1495 строк)
+- [x] `src/main.ts` (683 строки)
 
 ## cache.rs → `wasm-lib/src/cache/`
 
