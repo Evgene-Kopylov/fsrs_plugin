@@ -10,7 +10,7 @@ import {
     parseCardDataFromFrontmatter,
     computeCardState,
 } from "./utils/fsrs";
-import { collectTags } from "./main";
+import { collectTags } from "./tags";
 import { verboseLog } from "./utils/logger";
 
 /**
