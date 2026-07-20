@@ -31,6 +31,9 @@ mod table_processing;
 mod types;
 mod yaml_parsing;
 
+#[cfg(test)]
+mod tests_cache;
+
 // Функция для получения YAML строки для новой карточки
 #[wasm_bindgen]
 pub fn get_fsrs_yaml() -> String {

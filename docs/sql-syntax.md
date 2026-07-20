@@ -57,6 +57,35 @@ WHERE state = "review" OR state = "relearning"
 ORDER BY due ASC
 ```
 
+## Поиск по тегам
+
+Теги собираются из фронтматтера (`tags: [...]`) и inline-тегов (`#тег` в тексте).
+Поиск регистронезависимый, по префиксу — `"#сон"` находит и `#сон`, и `#сон/дневной`.
+
+### Карточки с тегом
+
+```sql
+SELECT file, due, retrievability
+WHERE contains(file.tags, "#сон")
+ORDER BY due ASC
+LIMIT 20
+```
+
+### Исключить карточки с тегом
+
+```sql
+SELECT file, reps, state
+WHERE !contains(file.tags, "#архив")
+```
+
+### Комбинация с числовым условием
+
+```sql
+SELECT file, stability, retrievability
+WHERE contains(file.tags, "#важное") AND retrievability < 0.6
+ORDER BY retrievability ASC
+```
+
 ## Доступные числовые поля
 
 - `difficulty` (сложность, D) — псевдоним: `d`

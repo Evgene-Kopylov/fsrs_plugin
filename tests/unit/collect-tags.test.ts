@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { collectTags } from "../../src/main";
+import { collectTags } from "../../src/tags";
 
 describe("collectTags", () => {
     it("fileCache.tags — Obsidian нормализует с #", () => {
