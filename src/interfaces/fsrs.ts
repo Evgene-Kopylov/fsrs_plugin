@@ -40,7 +40,6 @@ export interface CardData {
     filePath: string; // путь к файлу в хранилище Obsidian
     retired?: boolean; // карточка выведена из повторений
     tags?: string[]; // все теги (frontmatter + inline, с авто-родителями)
-    frontmatter_tags?: string[]; // только теги из YAML фронтматтера
 }
 
 // Историческое состояние карточки после повторения (возвращается из compute_card_history)

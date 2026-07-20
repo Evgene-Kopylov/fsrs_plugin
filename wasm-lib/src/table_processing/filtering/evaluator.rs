@@ -107,23 +107,16 @@ fn evaluate_contains(
         _ => return Ok(false),
     };
 
-    if field_ref != "file.tags" && field_ref != "file.frontmatter_tags" {
+    if field_ref != "file.tags" {
         return Err(EvaluationError::UnknownField(format!(
-            "Неизвестное поле для contains(): {}. Доступно file.tags, file.frontmatter_tags",
+            "Неизвестное поле для contains(): {}. Доступно только file.tags",
             field_ref
         )));
     }
 
-    let tags = if field_ref == "file.frontmatter_tags" {
-        match &card.frontmatter_tags {
-            Some(t) => t,
-            None => return Ok(false),
-        }
-    } else {
-        match &card.tags {
-            Some(t) => t,
-            None => return Ok(false),
-        }
+    let tags = match &card.tags {
+        Some(t) => t,
+        None => return Ok(false),
     };
 
     let query_lower = query.to_lowercase();
