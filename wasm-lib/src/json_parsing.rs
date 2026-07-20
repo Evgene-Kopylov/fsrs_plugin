@@ -11,6 +11,7 @@ pub fn parse_card_from_json(card_json: &str) -> CardData {
             reviews: Vec::new(),
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         }
     })
 }
@@ -89,6 +90,7 @@ pub fn create_default_card() -> CardData {
         reviews: Vec::new(),
         file_path: None,
         retired: false,
+        tags: Vec::new(),
     }
 }
 
@@ -225,6 +227,7 @@ mod tests {
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let json = card_to_json(&original_card);

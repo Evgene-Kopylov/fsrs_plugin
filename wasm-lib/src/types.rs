@@ -17,7 +17,9 @@ pub struct CardData {
     #[serde(default, rename = "filePath", skip_serializing_if = "Option::is_none")]
     pub file_path: Option<String>, // путь к файлу в хранилище Obsidian
     #[serde(default)]
-    pub retired: bool, // карточка выведена из повторений (fsrs_retired: true в YAML)
+    pub retired: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
 }
 
 /// Параметры алгоритма FSRS из настроек плагина

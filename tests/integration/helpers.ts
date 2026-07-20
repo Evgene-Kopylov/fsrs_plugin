@@ -2,14 +2,18 @@ import { FsrsCache } from "../../src/utils/fsrs/fsrs-cache";
 import type { ComputedCardState } from "../../src/interfaces/fsrs";
 
 /** Готовая карточка Review */
-export function reviewCard(filePath: string, overrides: Partial<ComputedCardState> = {}): {
+export function reviewCard(
+    filePath: string,
+    overrides: Partial<ComputedCardState> = {},
+    tags?: string[],
+): {
     filePath: string;
-    card: { filePath: string; reviews: Array<{ date: string; rating: number }> };
+    card: { filePath: string; reviews: Array<{ date: string; rating: number }>; tags?: string[] };
     state: ComputedCardState;
 } {
     return {
         filePath,
-        card: { filePath, reviews: [] },
+        card: { filePath, reviews: [], ...(tags ? { tags } : {}) },
         state: {
             due: "2026-02-01T12:00:00.000Z",
             stability: 2.5,
@@ -48,7 +52,7 @@ export function fillCache(
     cache: FsrsCache,
     cards: Array<{
         filePath: string;
-        card: { filePath: string; reviews: Array<{ date: string; rating: number }> };
+        card: { filePath: string; reviews: Array<{ date: string; rating: number }>; tags?: string[] };
         state: ComputedCardState;
     }>,
 ): void {

@@ -125,6 +125,15 @@ pub enum Expression {
         /// Правое выражение
         right: Box<Expression>,
     },
+    /// Вызов функции: contains(file.tags, "сон")
+    FunctionCall {
+        /// Имя функции (contains)
+        function: String,
+        /// Аргументы функции
+        args: Vec<Value>,
+    },
+    /// Логическое отрицание: !выражение
+    Not(Box<Expression>),
 }
 
 impl fmt::Display for Expression {
@@ -140,6 +149,10 @@ impl fmt::Display for Expression {
                 operator,
                 right,
             } => write!(f, "({} {} {})", left, operator, right),
+            Expression::FunctionCall { function, .. } => {
+                write!(f, "{}(...)", function)
+            }
+            Expression::Not(expr) => write!(f, "!{}", expr),
         }
     }
 }
@@ -170,6 +183,19 @@ impl Expression {
             operator: LogicalOp::Or,
             right: Box::new(right),
         }
+    }
+
+    /// Создает вызов функции
+    pub fn function_call(function: &str, args: Vec<Value>) -> Self {
+        Expression::FunctionCall {
+            function: function.to_string(),
+            args,
+        }
+    }
+
+    /// Создает логическое отрицание
+    pub fn not(expr: Expression) -> Self {
+        Expression::Not(Box::new(expr))
     }
 
     /// Проверяет, является ли выражение простым сравнением (только для тестов)

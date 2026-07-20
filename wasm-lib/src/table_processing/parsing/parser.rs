@@ -427,29 +427,49 @@ impl<'a> ParserState<'a> {
 
     /// Парсит выражение AND (средний приоритет)
     fn parse_and_expr(&mut self) -> Result<Expression, ParseError> {
-        let mut expr = self.parse_comparison()?;
+        let mut expr = self.parse_not_expr()?;
 
         while self.current_token.is_keyword("AND") {
             self.advance()?; // Пропускаем AND
-            let right = self.parse_comparison()?;
+            let right = self.parse_not_expr()?;
             expr = Expression::and(expr, right);
         }
 
         Ok(expr)
     }
 
+    /// Парсит NOT expr: !comparison
+    fn parse_not_expr(&mut self) -> Result<Expression, ParseError> {
+        if self.current_token.is_operator('!') {
+            self.advance()?; // Пропускаем !
+            let expr = self.parse_comparison()?;
+            Ok(Expression::not(expr))
+        } else {
+            self.parse_comparison()
+        }
+    }
+
     /// Парсит сравнение: field operator value
+    /// или вызов функции: function(field_ref, string)
     fn parse_comparison(&mut self) -> Result<Expression, ParseError> {
-        // Поле
+        // Имя поля или функции
         if self.current_token.token_type != TokenType::Identifier {
             return Err(ParseError::Syntax(format!(
                 "Ожидается имя поля, получено '{}'",
                 self.current_token.value
             )));
         }
-        let raw_field = self.current_token.value.clone().to_lowercase();
-        let field = resolve_field_alias(&raw_field).to_string();
+        let name = self.current_token.value.clone();
         self.advance()?;
+
+        // Если после идентификатора идёт '(' — это вызов функции
+        if self.current_token.is_operator('(') {
+            return self.parse_where_function_call(&name.to_lowercase());
+        }
+
+        // Иначе — обычное сравнение: field operator value
+        let raw_field = name.to_lowercase();
+        let field = resolve_field_alias(&raw_field).to_string();
 
         // Оператор
         let operator = self.parse_comparison_operator()?;
@@ -458,6 +478,81 @@ impl<'a> ParserState<'a> {
         let value = self.parse_value()?;
 
         Ok(Expression::comparison(&field, operator, value))
+    }
+
+    /// Парсит вызов функции в WHERE: contains(file.tags, "сон")
+    fn parse_where_function_call(&mut self, func_name: &str) -> Result<Expression, ParseError> {
+        // Пропускаем (
+        self.advance()?;
+
+        let mut args: Vec<crate::table_processing::parsing::Value> = Vec::new();
+
+        // Первый аргумент: поле (может быть составным: file.tags)
+        if self.current_token.token_type != TokenType::Identifier {
+            return Err(ParseError::Syntax(format!(
+                "Ожидается имя поля (первый аргумент {}), получено '{}'",
+                func_name, self.current_token.value
+            )));
+        }
+        let field_ref = self.parse_field_reference()?;
+        args.push(crate::table_processing::parsing::Value::String(field_ref));
+
+        // Запятая
+        if !self.current_token.is_operator(',') {
+            return Err(ParseError::Syntax(format!(
+                "Ожидается запятая после поля в {}(), получено '{}'",
+                func_name, self.current_token.value
+            )));
+        }
+        self.advance()?;
+
+        // Второй аргумент: строковое значение
+        if self.current_token.token_type != TokenType::String {
+            return Err(ParseError::Syntax(format!(
+                "Ожидается строка (второй аргумент {}), получено '{}'",
+                func_name, self.current_token.value
+            )));
+        }
+        args.push(crate::table_processing::parsing::Value::String(
+            self.current_token.value.clone(),
+        ));
+        self.advance()?;
+
+        // Закрывающая скобка
+        if !self.current_token.is_operator(')') {
+            return Err(ParseError::Syntax(format!(
+                "Ожидается закрывающая скобка ')', получено '{}'",
+                self.current_token.value
+            )));
+        }
+        self.advance()?;
+
+        Ok(Expression::function_call(func_name, args))
+    }
+
+    /// Парсит ссылку на поле, собирая составные имена: file.tags
+    fn parse_field_reference(&mut self) -> Result<String, ParseError> {
+        let mut parts: Vec<String> = Vec::new();
+
+        while self.current_token.token_type == TokenType::Identifier {
+            parts.push(self.current_token.value.clone());
+            self.advance()?;
+
+            // Точка — продолжаем сборку
+            if !self.current_token.is_operator('.') {
+                break;
+            }
+            self.advance()?; // пропускаем точку
+
+            if self.current_token.token_type != TokenType::Identifier {
+                return Err(ParseError::Syntax(format!(
+                    "Ожидается идентификатор после '.', получено '{}'",
+                    self.current_token.value
+                )));
+            }
+        }
+
+        Ok(parts.join("."))
     }
 
     /// Парсит оператор сравнения

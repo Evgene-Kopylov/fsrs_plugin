@@ -55,6 +55,11 @@ pub fn evaluate_condition(
                 LogicalOp::Or => Ok(left_result || right_result),
             }
         }
+        Expression::FunctionCall { function, args } => evaluate_function_call(function, args, card),
+        Expression::Not(expr) => {
+            let inner = evaluate_condition(expr, card)?;
+            Ok(!inner)
+        }
     };
 
     match &result {
@@ -63,6 +68,65 @@ pub fn evaluate_condition(
     }
 
     result
+}
+
+/// Оценивает вызов функции в WHERE (сейчас только contains)
+fn evaluate_function_call(
+    function: &str,
+    args: &[crate::table_processing::parsing::Value],
+    card: &CardWithComputedFields,
+) -> Result<bool, EvaluationError> {
+    match function {
+        "contains" => evaluate_contains(args, card),
+        _ => Err(EvaluationError::UnknownField(format!(
+            "Неизвестная функция: {}",
+            function
+        ))),
+    }
+}
+
+/// contains(file.tags, "тег") — проверяет вхождение тега в массив
+fn evaluate_contains(
+    args: &[crate::table_processing::parsing::Value],
+    card: &CardWithComputedFields,
+) -> Result<bool, EvaluationError> {
+    if args.len() != 2 {
+        return Err(EvaluationError::UnknownField(format!(
+            "contains() ожидает 2 аргумента, получено {}",
+            args.len()
+        )));
+    }
+
+    let field_ref = match &args[0] {
+        crate::table_processing::parsing::Value::String(s) => s.as_str(),
+        _ => return Ok(false),
+    };
+
+    let query = match &args[1] {
+        crate::table_processing::parsing::Value::String(s) => s.as_str(),
+        _ => return Ok(false),
+    };
+
+    if field_ref != "file.tags" {
+        return Err(EvaluationError::UnknownField(format!(
+            "Неизвестное поле для contains(): {}. Доступно только file.tags",
+            field_ref
+        )));
+    }
+
+    let tags = match &card.tags {
+        Some(t) => t,
+        None => return Ok(false),
+    };
+
+    let query_lower = query.to_lowercase();
+    let query_normalized = query_lower.strip_prefix('#').unwrap_or(&query_lower);
+    let found = tags.iter().any(|t| {
+        let t_lower = t.to_lowercase();
+        let t_normalized = t_lower.strip_prefix('#').unwrap_or(&t_lower);
+        t_normalized == query_normalized
+    });
+    Ok(found)
 }
 
 /// Оценивает сравнение для одного поля (числового или строкового)
@@ -272,6 +336,7 @@ mod tests {
             elapsed: Some(10.5),
             scheduled: Some(30.2),
             additional_fields: std::collections::HashMap::new(),
+            tags: None,
         }
     }
 

@@ -57,6 +57,39 @@ pub fn parse_yaml_to_parameters(yaml_str: &str) -> FsrsParameters {
     }
 }
 
+/// Извлекает и нормализует теги из YAML mapping.
+/// Приводит к формату #тег в нижнем регистре.
+pub fn extract_tags_from_yaml(mapping: &serde_yaml::Mapping) -> Vec<String> {
+    let tags_value = match mapping.get("tags") {
+        Some(v) => v,
+        None => return Vec::new(),
+    };
+
+    let raw: Vec<String> = match tags_value {
+        serde_yaml::Value::Sequence(seq) => seq
+            .iter()
+            .filter_map(|v| v.as_str().or_else(|| v.as_i64().map(|_| "")))
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .collect(),
+        serde_yaml::Value::String(s) => vec![s.clone()],
+        _ => return Vec::new(),
+    };
+
+    raw.iter()
+        .map(|t| {
+            let s = t.to_lowercase();
+            if s.starts_with('#') {
+                s
+            } else {
+                format!("#{}", s)
+            }
+        })
+        .collect::<std::collections::HashSet<_>>()
+        .into_iter()
+        .collect()
+}
+
 /// Извлекает FSRS карточку из frontmatter Obsidian
 pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
     // Извлекаем YAML между первым и вторым "---"
@@ -83,11 +116,13 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
     };
 
     // Проверяем, содержит ли YAML поле "reviews"
-    let (reviews, retired) = if let serde_yaml::Value::Mapping(mapping) = &yaml_value {
+    let (reviews, retired, tags) = if let serde_yaml::Value::Mapping(mapping) = &yaml_value {
         let retired = mapping
             .get("fsrs_retired")
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
+
+        let tags = extract_tags_from_yaml(mapping);
 
         if !mapping.contains_key("reviews") {
             return None;
@@ -102,6 +137,7 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
                         reviews: Vec::new(),
                         file_path: None,
                         retired,
+                        tags,
                     });
                 }
                 // Десериализуем reviews
@@ -124,7 +160,7 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
                 return None;
             }
         };
-        (reviews, retired)
+        (reviews, retired, tags)
     } else {
         log_warn!("YAML is not a mapping");
         return None;
@@ -135,6 +171,7 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
         reviews,
         file_path: None,
         retired,
+        tags,
     })
 }
 
@@ -150,6 +187,7 @@ pub fn create_default_card() -> CardData {
         reviews: Vec::new(),
         file_path: None,
         retired: false,
+        tags: Vec::new(),
     }
 }
 
@@ -266,6 +304,7 @@ reviews:
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let yaml = card_to_yaml(&original_card);
@@ -336,6 +375,7 @@ Content"#;
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let frontmatter = create_frontmatter_with_fsrs(&card);
@@ -356,6 +396,7 @@ Content"#;
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);
@@ -371,6 +412,7 @@ Content"#;
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);
@@ -387,6 +429,7 @@ Content"#;
             }],
             file_path: None,
             retired: false,
+            tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);

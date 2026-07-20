@@ -39,6 +39,7 @@ export interface CardData {
     reviews: ReviewSession[]; // история сессий повторения
     filePath: string; // путь к файлу в хранилище Obsidian
     retired?: boolean; // карточка выведена из повторений
+    tags?: string[]; // теги из YAML frontmatter, с #, нижний регистр
 }
 
 // Историческое состояние карточки после повторения (возвращается из compute_card_history)

@@ -54,6 +54,7 @@ pub fn get_fsrs_yaml_after_review(
         reviews: Vec::new(),
         file_path: None,
         retired: false,
+        tags: Vec::new(),
     });
 
     // Сериализуем в YAML (без поля retired)
