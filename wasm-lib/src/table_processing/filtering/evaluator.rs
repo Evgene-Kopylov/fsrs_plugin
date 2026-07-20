@@ -121,10 +121,11 @@ fn evaluate_contains(
 
     let query_lower = query.to_lowercase();
     let query_normalized = query_lower.strip_prefix('#').unwrap_or(&query_lower);
+    let query_prefix = format!("{}/", query_normalized);
     let found = tags.iter().any(|t| {
         let t_lower = t.to_lowercase();
         let t_normalized = t_lower.strip_prefix('#').unwrap_or(&t_lower);
-        t_normalized == query_normalized
+        t_normalized == query_normalized || t_normalized.starts_with(&query_prefix)
     });
     Ok(found)
 }
