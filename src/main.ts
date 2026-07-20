@@ -1,4 +1,4 @@
-import { Plugin, TFile, Notice } from "obsidian";
+import { Plugin, Notice } from "obsidian";
 import { registerCommands } from "./commands/index";
 import { addFsrsFieldsToCurrentFile as addFsrsFieldsToCurrentFileFunction } from "./commands/add-fsrs-fields";
 import {
@@ -19,16 +19,17 @@ import { FsrsSettingTab } from "./settings/settings-core";
 import { setBodyHideFrontmatter } from "./settings/setting-groups/display-settings";
 
 import { FsrsCache } from "./utils/fsrs/fsrs-cache";
-import type { CacheCardInput } from "./utils/fsrs/fsrs-cache";
 import {
     base64ToBytes,
     shouldIgnoreFileWithSettings,
-    extractFrontmatter,
-    parseCardDataFromFrontmatter,
-    computeCardState,
 } from "./utils/fsrs";
+import {
+    performCacheScanAsync,
+    scanSingleCard as scanSingleCardFn,
+    scheduleCardScan,
+} from "./scan";
 import { trackActiveLeaf } from "./utils/fsrs-table-generator";
-import type { FSRSRating, ReviewSession, CardData } from "./interfaces/fsrs";
+import type { FSRSRating } from "./interfaces/fsrs";
 import { i18n } from "./utils/i18n";
 import { showNotice } from "./utils/notice";
 import { verboseLog, setVerboseLoggingEnabled } from "./utils/logger";
@@ -79,36 +80,10 @@ export default class FsrsPlugin extends Plugin {
     // Промис сканирования хранилища (запускается по первому запросу)
     private scanPromise: Promise<void> | null = null;
 
-    /**
-     * Извлекает и нормализует массив ReviewSession из frontmatter объекта metadataCache.
-     * Obsidian может хранить даты как строки или как объекты Date.
-     */
-    private parseReviewsFromCache(rawReviews: unknown[]): ReviewSession[] {
-        const reviews: ReviewSession[] = [];
-        for (const session of rawReviews) {
-            if (!session || typeof session !== "object") continue;
-            const s = session as Record<string, unknown>;
-            let date: string;
-            if (typeof s.date === "string") {
-                date = s.date;
-            } else if (s.date instanceof Date) {
-                date = s.date.toISOString();
-            } else {
-                continue;
-            }
-            const rating =
-                typeof s.rating === "number" && s.rating >= 0 && s.rating <= 3
-                    ? s.rating
-                    : undefined;
-            if (rating === undefined) continue;
-            reviews.push({ date, rating });
-        }
-        return reviews;
-    }
     // Флаг: завершено ли начальное сканирование хранилища
-    private initialScanCompleted = false;
+    initialScanCompleted = false;
     // Ожидающие сканирования карточки
-    private pendingScans = new Set<string>();
+    pendingScans = new Set<string>();
     // Флаг: запланировано ли уведомление рендереров (чтобы не перерисовывать 1000 раз)
     private notifyRenderersScheduled = false;
     // Колбэки, ожидающие инициализации WASM
@@ -278,200 +253,24 @@ export default class FsrsPlugin extends Plugin {
     }
 
     /**
-     * Сканирование всех markdown-файлов хранилища с отдачей управления event loop.
-     * Читает файлы, парсит frontmatter, вычисляет состояния
-     * и отправляет в WASM-кэш через addOrUpdateCards.
-     *
-     * Обрабатывает файлы порциями (CHUNK_SIZE) и между порциями
-     * отдаёт управление через setTimeout(0), чтобы не блокировать event loop.
+     * Сканирование всех markdown-файлов хранилища.
      */
     private async performCacheScanAsync(
         onProgress?: (current: number, total: number) => void,
     ): Promise<void> {
-        verboseLog("🔍 Начинаю сканирование хранилища...");
-        const start = performance.now();
-        const files = this.app.vault.getMarkdownFiles();
-
-        let filteredCount = 0;
-        let noFrontmatterCount = 0;
-        let skippedCount = 0;
-
-        const CHUNK_SIZE = 500;
-        const batch: CacheCardInput[] = [];
-
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (!file) continue;
-            if (
-                shouldIgnoreFileWithSettings(
-                    file.path,
-                    this.settings,
-                    this.app.vault.configDir,
-                )
-            ) {
-                filteredCount++;
-                continue;
-            }
-            try {
-                // Быстрая проверка frontmatter через metadataCache — без чтения файла
-                const fileCache = this.app.metadataCache.getFileCache(file);
-                if (!fileCache?.frontmatter) {
-                    noFrontmatterCount++;
-                    continue;
-                }
-                // Используем данные reviews из metadataCache — без чтения файла
-                const cachedFrontmatter = fileCache.frontmatter as Record<
-                    string,
-                    unknown
-                >;
-                if (!cachedFrontmatter.reviews) {
-                    skippedCount++;
-                    continue;
-                }
-
-                const rawReviews = cachedFrontmatter.reviews;
-                if (!Array.isArray(rawReviews)) {
-                    skippedCount++;
-                    continue;
-                }
-
-                // Нормализуем даты и рейтинги из кэша Obsidian
-                const reviews = this.parseReviewsFromCache(rawReviews);
-
-                const card: CardData = {
-                    reviews,
-                    filePath: file.path,
-                    retired: cachedFrontmatter.fsrs_retired === true,
-                    tags: collectTags(fileCache?.tags, cachedFrontmatter.tags),
-                };
-                const state = computeCardState(card, this.settings);
-                batch.push({
-                    filePath: file.path,
-                    card,
-                    state,
-                });
-            } catch {
-                skippedCount++;
-            }
-
-            // Каждые CHUNK_SIZE файлов — отправляем в WASM и отдаём управление event loop
-            if (batch.length >= CHUNK_SIZE) {
-                const result = this.cache.addOrUpdateCards(batch);
-                if (result.errors.length > 0) {
-                    verboseLog(
-                        `Ошибки при добавлении карточек: ${result.errors.join(", ")}`,
-                    );
-                }
-                batch.length = 0;
-                onProgress?.(i + 1, files.length);
-
-                // Отдаём управление, чтобы Obsidian не ругался на долгий setTimeout
-                await new Promise<void>((resolve) =>
-                    activeWindow.setTimeout(resolve, 0),
-                );
-            }
-        }
-
-        // Отправляем оставшиеся карточки в WASM
-        if (batch.length > 0) {
-            const result = this.cache.addOrUpdateCards(batch);
-            if (result.errors.length > 0) {
-                verboseLog(
-                    `Ошибки при добавлении карточек: ${result.errors.join(", ")}`,
-                );
-            }
-        }
-
-        // Прогресс: сканирование завершено
-        onProgress?.(files.length, files.length);
-
-        const fsrsCount = this.cache.size();
-        verboseLog(`🗃️ Всего файлов .md: ${files.length}`);
-        verboseLog(`➖ Отфильтровано (игнор-список): ${filteredCount}`);
-        verboseLog(`➖ Без frontmatter: ${noFrontmatterCount}`);
-        verboseLog(`➖ С frontmatter, без FSRS-полей: ${skippedCount}`);
-        verboseLog(`📄 Найдено карточек FSRS: ${fsrsCount}`);
-        const elapsed = (performance.now() - start) / 1000;
-        verboseLog(`⏱️ Сканирование всего хранилища: ${elapsed.toFixed(2)} с`);
+        await performCacheScanAsync(this, onProgress);
     }
 
-    /**
-     * Планирует сканирование одной карточки.
-     * При повторном вызове для того же пути игнорируется (уже в очереди).
-     */
+    /** Планирует сканирование одной карточки с дебаунсом. */
     private scheduleCardScan(filePath: string): void {
-        if (this.pendingScans.has(filePath)) return;
-        this.pendingScans.add(filePath);
-
-        queueMicrotask(() => {
-            this.pendingScans.delete(filePath);
-            void this.scanSingleCard(filePath);
-        });
+        scheduleCardScan(this, filePath);
     }
 
     /**
      * Публичный метод для пересканирования файла.
-     * Используется командами retire/activate для обновления кэша после правки YAML.
      */
     async rescanFile(filePath: string): Promise<void> {
-        await this.scanSingleCard(filePath);
-    }
-
-    /**
-     * Сканирует одну карточку по пути файла.
-     * Читает файл, парсит frontmatter, вычисляет состояние и обновляет кэш.
-     * Если карточка не содержит FSRS-данных — удаляет из кэша.
-     */
-    private async scanSingleCard(filePath: string): Promise<void> {
-        if (
-            shouldIgnoreFileWithSettings(
-                filePath,
-                this.settings,
-                this.app.vault.configDir,
-            )
-        ) {
-            this.cache.removeCard(filePath);
-            this.notifyFsrsTableRenderers();
-            return;
-        }
-
-        try {
-            const file = this.app.vault.getAbstractFileByPath(filePath);
-            if (!file || !(file instanceof TFile)) return;
-
-            const content = await this.app.vault.read(file);
-            const frontmatter = extractFrontmatter(content);
-            if (!frontmatter) {
-                this.cache.removeCard(filePath);
-                this.notifyFsrsTableRenderers();
-                return;
-            }
-
-            const parseResult = parseCardDataFromFrontmatter(
-                frontmatter,
-                filePath,
-            );
-            if (parseResult.success && parseResult.card) {
-                // Объединяем теги: Rust-парсер (фронтматтер) + metadataCache (inline)
-                const fc = this.app.metadataCache.getFileCache(file);
-                parseResult.card.tags = collectTags(fc?.tags, parseResult.card.tags);
-                const state = computeCardState(parseResult.card, this.settings);
-                this.cache.addOrUpdateCards([
-                    { filePath, card: parseResult.card, state },
-                ]);
-                this.notifyFsrsTableRenderers();
-            } else {
-                this.cache.removeCard(filePath);
-                this.notifyFsrsTableRenderers();
-            }
-        } catch (error) {
-            console.warn(
-                `Ошибка при сканировании карточки ${filePath}:`,
-                error,
-            );
-            this.cache.removeCard(filePath);
-            this.notifyFsrsTableRenderers();
-        }
+        await scanSingleCardFn(this, filePath);
     }
 
     /**
