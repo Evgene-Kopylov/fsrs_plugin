@@ -338,7 +338,6 @@ mod tests {
             scheduled: Some(30.2),
             additional_fields: std::collections::HashMap::new(),
             tags: None,
-            frontmatter_tags: None,
         }
     }
 

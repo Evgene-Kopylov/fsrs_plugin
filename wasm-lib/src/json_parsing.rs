@@ -12,7 +12,6 @@ pub fn parse_card_from_json(card_json: &str) -> CardData {
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         }
     })
 }
@@ -92,7 +91,6 @@ pub fn create_default_card() -> CardData {
         file_path: None,
         retired: false,
         tags: Vec::new(),
-        frontmatter_tags: Vec::new(),
     }
 }
 
@@ -230,7 +228,6 @@ mod tests {
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let json = card_to_json(&original_card);

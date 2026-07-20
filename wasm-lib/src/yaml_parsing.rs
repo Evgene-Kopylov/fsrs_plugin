@@ -137,8 +137,7 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
                         reviews: Vec::new(),
                         file_path: None,
                         retired,
-                        tags: tags.clone(),
-                        frontmatter_tags: tags,
+                        tags,
                     });
                 }
                 // Десериализуем reviews
@@ -172,8 +171,7 @@ pub fn extract_fsrs_from_frontmatter(frontmatter: &str) -> Option<CardData> {
         reviews,
         file_path: None,
         retired,
-        tags: tags.clone(),
-        frontmatter_tags: tags,
+        tags,
     })
 }
 
@@ -190,7 +188,6 @@ pub fn create_default_card() -> CardData {
         file_path: None,
         retired: false,
         tags: Vec::new(),
-        frontmatter_tags: Vec::new(),
     }
 }
 
@@ -308,7 +305,6 @@ reviews:
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let yaml = card_to_yaml(&original_card);
@@ -380,7 +376,6 @@ Content"#;
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let frontmatter = create_frontmatter_with_fsrs(&card);
@@ -402,7 +397,6 @@ Content"#;
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);
@@ -419,7 +413,6 @@ Content"#;
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);
@@ -437,7 +430,6 @@ Content"#;
             file_path: None,
             retired: false,
             tags: Vec::new(),
-            frontmatter_tags: Vec::new(),
         };
 
         let errors = validate_review_sessions(&card);

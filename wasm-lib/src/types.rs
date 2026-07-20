@@ -19,9 +19,7 @@ pub struct CardData {
     #[serde(default)]
     pub retired: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tags: Vec<String>, // все теги (frontmatter + inline, с авто-родителями)
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub frontmatter_tags: Vec<String>, // только теги из YAML фронтматтера
+    pub tags: Vec<String>,
 }
 
 /// Параметры алгоритма FSRS из настроек плагина
