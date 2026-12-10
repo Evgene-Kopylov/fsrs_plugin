@@ -2,6 +2,10 @@ import { Setting } from "obsidian";
 import type MyPlugin from "../../main";
 import { i18n } from "../../utils/i18n";
 import { DEFAULT_SETTINGS } from "../types";
+import {
+    MAX_REVIEW_INTERVAL_MINUTES,
+    MIN_REVIEW_INTERVAL_MINUTES,
+} from "../../constants";
 
 /**
  * Рендерит группу параметров алгоритма FSRS.
@@ -74,6 +78,44 @@ export function renderFsrsParameters(
                     DEFAULT_SETTINGS.parameters.maximum_interval;
                 maxIntervalText.setValue(
                     DEFAULT_SETTINGS.parameters.maximum_interval.toString(),
+                );
+                await plugin.saveSettings();
+            });
+    });
+
+    // Минимальный интервал повторения (в минутах)
+    const minReviewIntervalSetting = new Setting(containerEl)
+        .setName(i18n.t("settings.fsrs_algorithm.minimum_review_interval.name"))
+        .setDesc(i18n.t("settings.fsrs_algorithm.minimum_review_interval.desc"));
+
+    let minReviewIntervalText: import("obsidian").TextComponent;
+    minReviewIntervalSetting.addText((text) => {
+        minReviewIntervalText = text;
+        text.setPlaceholder("120")
+            .setValue(
+                plugin.settings.minimum_review_interval_minutes.toString(),
+            )
+            .onChange(async (value) => {
+                const num = parseInt(value);
+                if (
+                    !isNaN(num) &&
+                    num >= MIN_REVIEW_INTERVAL_MINUTES &&
+                    num <= MAX_REVIEW_INTERVAL_MINUTES
+                ) {
+                    plugin.settings.minimum_review_interval_minutes = num;
+                    await plugin.saveSettings();
+                }
+            });
+    });
+
+    minReviewIntervalSetting.addExtraButton((btn) => {
+        btn.setIcon("reset")
+            .setTooltip("Сбросить")
+            .onClick(async () => {
+                plugin.settings.minimum_review_interval_minutes =
+                    DEFAULT_SETTINGS.minimum_review_interval_minutes;
+                minReviewIntervalText.setValue(
+                    DEFAULT_SETTINGS.minimum_review_interval_minutes.toString(),
                 );
                 await plugin.saveSettings();
             });
