@@ -28,18 +28,19 @@ pub struct FsrsParameters {
     pub request_retention: f64,
     pub maximum_interval: f64,
     #[serde(default = "default_w")]
-    pub w: [f32; 21],
+    pub w: Vec<f32>,
 }
 
-fn default_w() -> [f32; 21] {
-    crate::fsrs_schedule::DEFAULT_PARAMETERS
+fn default_w() -> Vec<f32> {
+    crate::fsrs_schedule::DEFAULT_PARAMETERS.to_vec()
 }
 
-/// Состояние карточки после пересчёта FSRS (v6)
+/// Состояние карточки после пересчёта FSRS (v7)
 #[derive(Debug, Clone)]
 pub struct FsrsCard {
     pub stability: f32,
     pub difficulty: f32,
+    pub stability_fast: f32,
     pub scheduled_days: u32,
     pub reps: u32,
     pub lapses: u32,
