@@ -396,6 +396,32 @@
     user-select: text;
 }
 
+/* Стили для модального окна обзора обновления */
+.fsrs-whats-new-modal {
+    width: 70%;
+    max-width: 700px;
+    max-height: 85vh;
+    user-select: text;
+}
+
+.fsrs-whats-new-version {
+    margin-top: -0.5em;
+    color: var(--text-muted);
+    font-size: 0.9em;
+}
+
+.fsrs-whats-new-content {
+    max-height: 55vh;
+    overflow-y: auto;
+    margin: 1em 0;
+    user-select: text;
+}
+
+.fsrs-whats-new-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
 /* Стили для модального окна истории повторений */
 .fsrs-history-modal {
     width: 70%;
