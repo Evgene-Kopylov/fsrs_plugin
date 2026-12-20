@@ -1,15 +1,28 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import {
+    App,
+    Notice,
+    PluginSettingTab,
+    Setting,
+    type DropdownComponent,
+    type SettingDefinitionItem,
+} from "obsidian";
+import type {
+    SettingEntryDefinition,
+    SettingGroupDefinition,
+    SettingItemDefinition,
+} from "./setting-definitions";
 import type MyPlugin from "../main";
-import { renderFsrsParameters } from "./setting-groups/fsrs-parameters";
-import { renderCardDefaults } from "./setting-groups/card-defaults";
-import { renderDisplaySettings } from "./setting-groups/display-settings";
-import { renderFilteringSettings } from "./setting-groups/filtering-settings";
+import { fsrsParameterDefinitions } from "./setting-groups/fsrs-parameters";
+import { cardDefaultsDefinitions } from "./setting-groups/card-defaults";
+import { displaySettingDefinitions } from "./setting-groups/display-settings";
+import { filteringDefinitions } from "./setting-groups/filtering-settings";
 import { i18n } from "../utils/i18n";
 import { updateCommandNames } from "../commands/index";
 
 /**
  * Основной класс вкладки настроек FSRS плагина.
- * Координирует рендеринг различных групп настроек.
+ * Отдаёт декларативные определения для Obsidian 1.13+,
+ * а для старых версий рендерит их через display().
  */
 export class FsrsSettingTab extends PluginSettingTab {
     plugin: MyPlugin;
@@ -33,64 +46,93 @@ export class FsrsSettingTab extends PluginSettingTab {
         new Notice(i18n.t("notices.settings_changed_reload"));
     }
 
+    private languageDefinition(): SettingItemDefinition {
+        return {
+            name: i18n.t("settings.language.heading"),
+            desc: i18n.t("settings.language.desc"),
+            render: (setting) => {
+                let languageDropdown: DropdownComponent;
+
+                setting.addDropdown((dropdown) => {
+                    languageDropdown = dropdown;
+                    dropdown
+                        .addOption(
+                            "system",
+                            i18n.t("settings.language.system"),
+                        )
+                        .addOption("en", i18n.t("settings.language.en"))
+                        .addOption("ru", i18n.t("settings.language.ru"))
+                        .addOption("zh", i18n.t("settings.language.zh"))
+                        .setValue(this.plugin.settings.language || "system")
+                        .onChange(
+                            async (
+                                value: "system" | "en" | "ru" | "zh",
+                            ) => {
+                                await this.applyLanguage(value);
+                            },
+                        );
+                });
+
+                setting.addExtraButton((button) => {
+                    button
+                        .setIcon("reset")
+                        .setTooltip(i18n.t("settings.language.resetTooltip"))
+                        .onClick(async () => {
+                            await this.applyLanguage("system");
+                            languageDropdown.setValue("system");
+                        });
+                });
+            },
+        };
+    }
+
+    private settingDefinitions(): SettingEntryDefinition[] {
+        return [
+            this.languageDefinition(),
+            ...fsrsParameterDefinitions(this.plugin),
+            ...cardDefaultsDefinitions(this.plugin),
+            ...displaySettingDefinitions(this.plugin),
+            ...filteringDefinitions(this.plugin),
+        ];
+    }
+
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return this.settingDefinitions();
+    }
+
     display(): void {
         const { containerEl } = this;
         containerEl.empty();
+        renderLegacyDefinitions(containerEl, this.settingDefinitions());
+    }
+}
 
-        // Рендеринг раздела выбора языка (наверху)
-        new Setting(containerEl)
-            .setName(i18n.t("settings.language.heading"))
-            .setHeading();
+function isSettingGroup(
+    item: SettingEntryDefinition,
+): item is SettingGroupDefinition {
+    return "type" in item && (item.type === "group" || item.type === "list");
+}
 
-        let languageDropdown: import("obsidian").DropdownComponent;
-
-        const languageSetting = new Setting(containerEl)
-            .setDesc(i18n.t("settings.language.desc"))
-            .addDropdown((dropdown) => {
-                languageDropdown = dropdown;
-                dropdown
-                    .addOption("system", i18n.t("settings.language.system"))
-                    .addOption("en", i18n.t("settings.language.en"))
-                    .addOption("ru", i18n.t("settings.language.ru"))
-                    .addOption("zh", i18n.t("settings.language.zh"))
-                    .setValue(this.plugin.settings.language || "system")
-                    .onChange(async (value: "system" | "en" | "ru" | "zh") => {
-                        await this.applyLanguage(value);
-                    });
-            });
-
-        languageSetting.addExtraButton((button) => {
-            button
-                .setIcon("reset")
-                .setTooltip(i18n.t("settings.language.resetTooltip"))
-                .onClick(async () => {
-                    await this.applyLanguage("system");
-                    languageDropdown.setValue("system");
-                });
-        });
-
-        // Разделитель
-        containerEl.createEl("hr");
-
-        // Рендеринг группы параметров алгоритма FSRS
-        renderFsrsParameters(containerEl, this.plugin);
-
-        // Разделитель
-        containerEl.createEl("hr");
-
-        // Рендеринг настроек по умолчанию для новых карточек
-        renderCardDefaults(containerEl, this.plugin);
-
-        // Разделитель
-        containerEl.createEl("hr");
-
-        // Рендеринг настроек отображения
-        renderDisplaySettings(containerEl, this.plugin);
-
-        // Разделитель
-        containerEl.createEl("hr");
-
-        // Рендеринг настроек фильтрации файлов
-        renderFilteringSettings(containerEl, this.plugin);
+/** Упрощённый рендер определений для Obsidian < 1.13 */
+function renderLegacyDefinitions(
+    containerEl: HTMLElement,
+    items: SettingEntryDefinition[],
+): void {
+    for (const item of items) {
+        if (isSettingGroup(item)) {
+            containerEl.createEl("hr");
+            if (item.heading) {
+                new Setting(containerEl).setName(item.heading).setHeading();
+            }
+            if (item.items) {
+                renderLegacyDefinitions(containerEl, item.items);
+            }
+            continue;
+        }
+        if ("render" in item && item.render) {
+            const setting = new Setting(containerEl).setName(item.name);
+            if (item.desc) setting.setDesc(item.desc);
+            item.render(setting);
+        }
     }
 }
