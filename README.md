@@ -177,7 +177,7 @@ reviews:
 - FSRS calculates the next review date based on history
 - The plugin adds these fields automatically
 
-### Migrating from Anki and other plugins
+### Migrating from other plugins and apps
 
 There is no built-in importer: convert the export from another app to the format above — one card = one `.md` file with `reviews` in frontmatter. The plugin stores only `date` and `rating`; everything else is calculated on the fly.
 
