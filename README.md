@@ -322,6 +322,14 @@ This plugin is licensed under **LGPLv3**.
 
 Full text: [LICENSE](LICENSE)
 
+## 💬 Feedback and Community
+
+Have questions, ideas, or just want to share how you use the plugin? Join the Discord server:
+
+- **[Discord](https://discord.gg/njMXuRcR)**
+
+As the author, I really appreciate any feedback — I'd love to hear who you are and how you use the plugin.
+
 ## 🙏 Acknowledgements
 
 - **Jarrett Ye (叶峻峣)** — author of the FSRS algorithm

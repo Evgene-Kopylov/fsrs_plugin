@@ -51,7 +51,8 @@
         "review_button_exists": "Review button block already exists in this file",
         "card_retired": "Card retired from reviews",
         "card_already_retired": "Card is already retired",
-        "card_activated": "Card returned to reviews"
+        "card_activated": "Card returned to reviews",
+        "whats_new_missing": "No release notes for this version"
     },
     "commands": {
         "add_fsrs_fields": "Add FSRS fields to frontmatter",
@@ -62,7 +63,13 @@
         "show_review_history": "Show review history",
         "insert_review_button": "Insert review button block",
         "insert_default_table": "Insert default fsrs-table",
-        "insert_heatmap": "Insert heatmap fsrs-heatmap"
+        "insert_heatmap": "Insert heatmap fsrs-heatmap",
+        "show_whats_new": "Show what's new"
+    },
+    "whats_new": {
+        "heading": "FSRS",
+        "description": "FSRS plugin for Obsidian, based on the FSRS-7 algorithm",
+        "close": "Close"
     },
     "table": {
         "loading": "Scanning vault...",

@@ -76,7 +76,8 @@
         "review_button_exists": "Блок кнопки повторения уже существует в этом файле",
         "card_retired": "Карточка выведена из повторений",
         "card_already_retired": "Карточка уже выведена из повторений",
-        "card_activated": "Карточка возвращена в повторения"
+        "card_activated": "Карточка возвращена в повторения",
+        "whats_new_missing": "Для этой версии нет обзора обновления"
     },
     "commands": {
         "add_fsrs_fields": "Добавить поля FSRS в шапку файла",
@@ -87,7 +88,13 @@
         "show_review_history": "Показать историю повторений",
         "insert_review_button": "Вставить блок кнопки повторения",
         "insert_default_table": "Вставить таблицу fsrs-table по умолчанию",
-        "insert_heatmap": "Вставить тепловую карту fsrs-heatmap"
+        "insert_heatmap": "Вставить тепловую карту fsrs-heatmap",
+        "show_whats_new": "Показать, что нового"
+    },
+    "whats_new": {
+        "heading": "FSRS",
+        "description": "FSRS плагин для Obsidian, на основе алгоритма FSRS-7",
+        "close": "Закрыть"
     },
     "table": {
         "loading": "Сканирование хранилища...",

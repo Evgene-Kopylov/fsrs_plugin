@@ -51,7 +51,8 @@
         "review_button_exists": "该文件中已存在复习按钮块",
         "card_retired": "卡片已退出复习",
         "card_already_retired": "卡片已经退出复习",
-        "card_activated": "卡片已恢复复习"
+        "card_activated": "卡片已恢复复习",
+        "whats_new_missing": "此版本暂无更新说明"
     },
     "commands": {
         "add_fsrs_fields": "添加 FSRS 字段到 frontmatter",
@@ -62,7 +63,13 @@
         "show_review_history": "显示复习历史",
         "insert_review_button": "插入复习按钮块",
         "insert_default_table": "插入默认 fsrs-table",
-        "insert_heatmap": "插入热力图 fsrs-heatmap"
+        "insert_heatmap": "插入热力图 fsrs-heatmap",
+        "show_whats_new": "查看更新内容"
+    },
+    "whats_new": {
+        "heading": "FSRS",
+        "description": "Obsidian 的 FSRS 插件，基于 FSRS-7 算法",
+        "close": "关闭"
     },
     "table": {
         "loading": "正在扫描仓库...",

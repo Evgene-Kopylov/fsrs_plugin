@@ -13,6 +13,7 @@ import {
 import { ReviewButtonRenderer } from "./ui/review-button-renderer";
 import { FsrsTableRenderer } from "./ui/fsrs-table-renderer";
 import { FsrsHeatmapRenderer } from "./ui/fsrs-heatmap-renderer";
+import { WhatsNewModal } from "./ui/whats-new-modal";
 
 import { FsrsPluginSettings, DEFAULT_SETTINGS } from "./settings/types";
 import { FsrsSettingTab } from "./settings/settings-core";
@@ -32,6 +33,7 @@ import { trackActiveLeaf } from "./utils/fsrs-table-generator";
 import type { FSRSRating } from "./interfaces/fsrs";
 import { i18n } from "./utils/i18n";
 import { showNotice } from "./utils/notice";
+import { getWhatsNewContent, shouldShowWhatsNew } from "./whats-new";
 import { verboseLog, setVerboseLoggingEnabled } from "./utils/logger";
 
 import { initSync } from "../wasm-lib/pkg/wasm_lib";
@@ -191,6 +193,7 @@ export default class FsrsPlugin extends Plugin {
             verboseLog(
                 "WASM инициализирован, кэш готов. Сканирование — по запросу.",
             );
+            void this.showWhatsNewIfNeeded();
         });
 
         verboseLog("FSRS плагин успешно загружен");
@@ -354,7 +357,9 @@ export default class FsrsPlugin extends Plugin {
         await this.saveData(this.settings);
 
         // Обновляем параметры пересчёта в WASM-кэше при изменении настроек
-        this.cache.setParams(this.settings);
+        if (this.isWasmReady()) {
+            this.cache.setParams(this.settings);
+        }
 
         if (oldSettings && fsrsParamsChanged(oldSettings, this.settings)) {
             const now = Date.now();
@@ -363,6 +368,35 @@ export default class FsrsPlugin extends Plugin {
                 new Notice(i18n.t("notices.settings_changed_reload"));
             }
         }
+    }
+
+    /**
+     * Показывает обзор обновления один раз для текущей версии
+     */
+    private async showWhatsNewIfNeeded(): Promise<void> {
+        const version = this.manifest.version;
+        if (!shouldShowWhatsNew(version, this.settings.lastShownVersion)) {
+            return;
+        }
+        this.settings.lastShownVersion = version;
+        await this.saveSettings();
+        this.openWhatsNew(version);
+    }
+
+    /**
+     * Открывает обзор обновления для текущей версии
+     */
+    showWhatsNew(): void {
+        if (!this.openWhatsNew(this.manifest.version)) {
+            showNotice("notices.whats_new_missing");
+        }
+    }
+
+    private openWhatsNew(version: string): boolean {
+        const content = getWhatsNewContent(version, i18n.getLocale());
+        if (!content) return false;
+        new WhatsNewModal(this.app, version, content).open();
+        return true;
     }
 
     /**

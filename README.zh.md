@@ -319,6 +319,14 @@ npm run dev
 
 全文：[LICENSE](LICENSE)
 
+## 💬 反馈与社区
+
+有问题、想法，或者只是想聊聊你是怎么用这个插件的？欢迎加入 Discord 服务器：
+
+- **[Discord](https://discord.gg/njMXuRcR)**
+
+作为作者，我非常重视任何反馈 —— 很想知道你是谁、是怎么使用这个插件的。
+
 ## 🙏 致谢
 
 - **Jarrett Ye (叶峻峣)** — FSRS 算法作者

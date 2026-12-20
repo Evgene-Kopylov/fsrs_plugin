@@ -20,6 +20,7 @@ const COMMAND_EMOJIS: Record<string, string> = {
     retire_card: "⏹",
     show_fsrs_help: "?",
     show_review_history: "H",
+    show_whats_new: "N",
     insert_review_button: "□",
     insert_default_table: "⬒",
     insert_heatmap: "☰",
@@ -47,6 +48,7 @@ export function updateCommandNames(app: App): void {
         { id: "retire-card", key: "commands.retire_card" },
         { id: "show-help", key: "commands.show_fsrs_help" },
         { id: "show-review-history", key: "commands.show_review_history" },
+        { id: "show-whats-new", key: "commands.show_whats_new" },
         { id: "insert-review-button", key: "commands.insert_review_button" },
         { id: "insert-default-table", key: "commands.insert_default_table" },
         { id: "insert-heatmap", key: "commands.insert_heatmap" },
@@ -134,6 +136,15 @@ export function registerCommands(plugin: FsrsPlugin): void {
         name: commandEmojiText("commands.show_review_history"),
         callback: async () => {
             await showReviewHistoryForCurrentFile(plugin);
+        },
+    });
+
+    // Команда для открытия обзора обновления
+    plugin.addCommand({
+        id: "show-whats-new",
+        name: commandEmojiText("commands.show_whats_new"),
+        callback: () => {
+            plugin.showWhatsNew();
         },
     });
 

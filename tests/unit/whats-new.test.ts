@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import {
+    findWhatsNewContent,
+    shouldShowWhatsNew,
+    type WhatsNewLocale,
+} from "../../src/whats-new";
+
+const releases: Record<string, Partial<Record<WhatsNewLocale, string>>> = {
+    "0.21.0": {
+        en: "## English notes",
+        ru: "## Русские заметки",
+        zh: "## 中文说明",
+    },
+    "0.22.0": {
+        en: "Only English",
+    },
+    "0.23.0": {
+        ru: "   ",
+    },
+};
+
+describe("shouldShowWhatsNew", () => {
+    it("показывает обзор после обновления на другую версию", () => {
+        expect(shouldShowWhatsNew("0.21.0", "0.20.0")).toBe(true);
+    });
+
+    it("не показывает повторно для той же версии", () => {
+        expect(shouldShowWhatsNew("0.21.0", "0.21.0")).toBe(false);
+    });
+
+    it("показывает обзор при первой установке", () => {
+        expect(shouldShowWhatsNew("0.21.0", "")).toBe(true);
+    });
+
+    it("ничего не показывает при пустой версии", () => {
+        expect(shouldShowWhatsNew("", "")).toBe(false);
+    });
+});
+
+describe("findWhatsNewContent", () => {
+    it("возвращает текст для выбранной локали", () => {
+        expect(findWhatsNewContent(releases, "0.21.0", "ru")).toBe(
+            "## Русские заметки",
+        );
+        expect(findWhatsNewContent(releases, "0.21.0", "zh")).toBe(
+            "## 中文说明",
+        );
+    });
+
+    it("откатывается на английский, если локали нет", () => {
+        expect(findWhatsNewContent(releases, "0.22.0", "ru")).toBe(
+            "Only English",
+        );
+    });
+
+    it("откатывается на английский для неподдерживаемой локали", () => {
+        expect(findWhatsNewContent(releases, "0.21.0", "fr")).toBe(
+            "## English notes",
+        );
+    });
+
+    it("возвращает null для отсутствующей версии", () => {
+        expect(findWhatsNewContent(releases, "0.99.0", "ru")).toBeNull();
+    });
+
+    it("считает пустой текст отсутствующим", () => {
+        expect(findWhatsNewContent(releases, "0.23.0", "ru")).toBeNull();
+    });
+});
