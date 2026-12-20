@@ -24,7 +24,7 @@ export const WHATS_NEW_RELEASES: Record<
 
 ---
 
-А теперь важное. Мне очень нужна обратная связь от тех нескольких человек, которые пользуются плагином. Кто вы и как вы им пользуетесь?
+А теперь важное. Мне очень нужна обратная связь от вас. Кто вы и как вы пользуетесь плагином?
 
 Расскажите о себе в Discord: **[https://discord.gg/njMXuRcR](https://discord.gg/njMXuRcR)**
 
@@ -43,7 +43,7 @@ Nothing to do on your side: review history in frontmatter doesn't change, and ca
 
 ---
 
-Now the important part. I really need feedback from the few people who use the plugin. Who are you and how do you use it?
+Now the important part. I really need your feedback. Who are you and how do you use the plugin?
 
 Tell me about yourself on Discord: **[https://discord.gg/njMXuRcR](https://discord.gg/njMXuRcR)**
 
@@ -62,7 +62,7 @@ What you like, what drives you nuts, what's missing — I read everything. Thank
 
 ---
 
-接下来说点重要的。我非常需要那几位正在使用插件的朋友的反馈。你们是谁、是怎么使用它的？
+接下来说点重要的。我非常需要你们的反馈。你们是谁、是怎么使用这个插件的？
 
 来 Discord 介绍一下自己吧：**[https://discord.gg/njMXuRcR](https://discord.gg/njMXuRcR)**
 
