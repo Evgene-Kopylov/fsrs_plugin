@@ -153,3 +153,5 @@ without ever switching to another note.
 - [ ] Ready to review
 
 ---
+
+Have questions or ideas? Join the plugin's Discord community: https://discord.gg/njMXuRcR
