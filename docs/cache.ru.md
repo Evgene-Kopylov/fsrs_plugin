@@ -49,7 +49,7 @@ struct CachedCard {
 2. `cache.init()` — очищает HashMap, сбрасывает параметры
 3. `cache.setParams(settings)` — записывает `FsrsCacheParams`:
    - Параметры FSRS (`request_retention`, `maximum_interval`)
-   - `w` (21 параметр, FSRS-6)
+   - `w` (34 параметра, FSRS-7)
    - Дефолтные stability/difficulty
    - Константы TTL (`min_recalc_ttl_seconds = 60`, `recalc_ttl_divisor = 100`)
 

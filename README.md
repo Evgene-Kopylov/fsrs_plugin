@@ -15,10 +15,11 @@ The plugin turns your notes into FSRS-based flashcards for effective memorizatio
 
 ## 🚀 Features
 
-- **📊 FSRS-6 Algorithm** — more efficient than SM-2
+- **📊 FSRS-7 Algorithm**
 - **🎯 Retention Control** — 70–97% target level
 - **⚡ High Performance** — Rust/WASM for fast computations
 - **🔄 Dynamic Interface** — auto-updating lists
+- **☁️ Sync via notes** — review history lives in frontmatter, so any file sync works
 - **📱 Mobile Support** — iOS(?), Android(✓)
 - **🎨 Flexible Configuration** — filtering, sorting, customization
 - **📈 Statistics** — track your progress
@@ -41,6 +42,12 @@ Install from the community catalog (**Settings** → **Community plugins** → *
 | Windows (x86_64) | ✅ |
 | Android | ✅ |
 | iOS | ❔ (not tested) |
+
+> **iOS/iPadOS:** the plugin uses WASM and is designed to work in Obsidian mobile, but has not been tested on iOS. Android is verified. Report issues on Discord or in Issues.
+
+## 🔄 Sync
+
+The plugin keeps no separate database: the full review history (`reviews`) lives in the note's frontmatter. Cards therefore sync with your notes through any file sync — Obsidian Sync, iCloud, Dropbox, Git, etc. Plugin settings live in the plugin's `data.json` and follow Obsidian's normal settings sync rules.
 
 ## 🐌 Quick Start
 
@@ -122,10 +129,7 @@ LIMIT 100
 
 ### FSRS Parameters and Configuration
 
-The plugin uses [rs-fsrs](https://crates.io/crates/rs-fsrs) — the official Rust FSRS implementation by the algorithm authors (L-M-Sherlock). Rationale:
-
-- **rs-fsrs** — maintained by the FSRS team, synced with the Python reference implementation, actively updated.
-- **fsrs-rs** — third-party implementation, long outdated, incompatible with current FSRS versions.
+The plugin implements **FSRS-7** in Rust/WASM using the formulas from the reference [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs) implementation (model_v7). The calculation is covered by tests.
 
 **User-configurable** (Settings → FSRS → Algorithm Parameters):
 
@@ -133,11 +137,11 @@ The plugin uses [rs-fsrs](https://crates.io/crates/rs-fsrs) — the official Rus
 | --- | --- | --- |
 | `request_retention` | 0.9 (90%) | Target retention rate |
 | `maximum_interval` | 36500 days | Maximum interval between reviews |
-
+| `minimum_review_interval_minutes` | 120 minutes | Minimum interval between reviews of the same card (10–1440 minutes) |
 
 **Not yet configurable:**
 
-- **`w` weights (17 parameters)** — the core of FSRS, determining the forgetting curve. The plugin uses defaults optimized by FSRS authors on the Anki corpus (millions of reviews).
+- **`w` weights (34 parameters)** — the core of FSRS, determining the forgetting curve. The plugin uses defaults optimized by FSRS authors on the Anki corpus (millions of reviews).
 - **Parameter optimization on user statistics** — not supported. Users cannot retrain weights on their responses. Planned for future versions.
 
 ### Review Button in Notes `fsrs-review-button`
@@ -172,6 +176,12 @@ reviews:
 - Each review adds a session to the array
 - FSRS calculates the next review date based on history
 - The plugin adds these fields automatically
+
+### Migrating from other plugins and apps
+
+There is no built-in importer: convert the export from another app to the format above — one card = one `.md` file with `reviews` in frontmatter. The plugin stores only `date` and `rating`; everything else is calculated on the fly.
+
+Use an AI agent (Zed, Claude, ChatGPT) for conversion: give it the export and this file.
 
 ## 🎮 Plugin Commands
 
@@ -221,12 +231,7 @@ reviews:
 ## 🧠 The FSRS Algorithm
 
 **FSRS** is a modern spaced repetition algorithm by Jarrett Ye.
-Implements [FSRS-6](https://github.com/open-spaced-repetition/fsrs-rs) (v6.0.0, rev af8448e). Compared to SM-2:
-
-- Learns memory patterns via machine learning
-- Adapts to your memory speed
-- Requires 20–30% fewer reviews for the same retention level
-- Handles breaks (weeks/months) much better
+Implements [FSRS-7](https://github.com/open-spaced-repetition/fsrs-rs) (model_v7, dual stability track).
 
 ### Key Concepts
 
@@ -234,7 +239,7 @@ Implements [FSRS-6](https://github.com/open-spaced-repetition/fsrs-rs) (v6.0.0, 
 - **Stability (S)** — time it takes for R to decay from 100% to 90%
 - **Difficulty (D)** — information difficulty (affects how stability grows)
 
-The algorithm uses 21 parameters optimized on millions of reviews.
+The algorithm uses 34 parameters optimized on millions of reviews.
 
 **Read more:** [ABC of FSRS](docs/ABC%20of%20FSRS.md)
 
