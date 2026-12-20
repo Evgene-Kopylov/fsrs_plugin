@@ -122,7 +122,7 @@ export async function performCacheScanAsync(
             onProgress?.(i + 1, files.length);
 
             await new Promise<void>((resolve) =>
-                activeWindow.setTimeout(resolve, 0),
+                window.setTimeout(resolve, 0),
             );
         }
     }
