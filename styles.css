@@ -404,15 +404,23 @@
     user-select: text;
 }
 
+.fsrs-whats-new-modal .modal-content {
+    font-family: var(--font-text);
+    font-size: var(--font-text-size);
+    line-height: var(--line-height-normal);
+}
+
+.fsrs-whats-new-modal .fsrs-whats-new-description {
+    color: var(--text-muted);
+}
+
 .fsrs-whats-new-modal .fsrs-whats-new-version {
-    margin-top: 0;
+    margin-top: 1em;
     color: var(--text-muted);
 }
 
 
 .fsrs-whats-new-content {
-    max-height: 55vh;
-    overflow-y: auto;
     margin: 1em 0;
     user-select: text;
 }

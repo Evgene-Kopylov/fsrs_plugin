@@ -67,7 +67,8 @@
         "show_whats_new": "Show what's new"
     },
     "whats_new": {
-        "heading": "FSRS plugin for Obsidian",
+        "heading": "FSRS",
+        "description": "FSRS plugin for Obsidian, based on the FSRS-7 algorithm",
         "close": "Close"
     },
     "table": {

@@ -92,7 +92,8 @@
         "show_whats_new": "Показать, что нового"
     },
     "whats_new": {
-        "heading": "FSRS плагин для Обсидиан",
+        "heading": "FSRS",
+        "description": "FSRS плагин для Obsidian, на основе алгоритма FSRS-7",
         "close": "Закрыть"
     },
     "table": {

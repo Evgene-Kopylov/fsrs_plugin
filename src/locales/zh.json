@@ -67,7 +67,8 @@
         "show_whats_new": "查看更新内容"
     },
     "whats_new": {
-        "heading": "Obsidian 的 FSRS 插件",
+        "heading": "FSRS",
+        "description": "Obsidian 的 FSRS 插件，基于 FSRS-7 算法",
         "close": "关闭"
     },
     "table": {
