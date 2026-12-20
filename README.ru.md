@@ -306,6 +306,8 @@ npm run dev
 
 Плагин под **LGPLv3**.
 
+Copyright © 2026 Evgene Kopylov
+
 **LGPL** разрешает:
 
 - Использование в проприетарном ПО

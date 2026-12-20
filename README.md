@@ -295,6 +295,8 @@ The plugin uses Rust/WASM for FSRS computations:
 
 This plugin is licensed under **LGPLv3**.
 
+Copyright © 2026 Evgene Kopylov
+
 **LGPL** permits:
 
 - Use in proprietary software

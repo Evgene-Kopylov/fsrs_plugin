@@ -292,6 +292,8 @@ npm run dev
 
 插件采用 **LGPLv3**。
 
+Copyright © 2026 Evgene Kopylov
+
 **LGPL** 允许：
 
 - 在专有软件中使用

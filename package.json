@@ -24,7 +24,7 @@
         "test:ui": "vitest --ui"
     },
     "keywords": [],
-    "license": "LGPL-3.0",
+    "license": "LGPL-3.0-only",
     "devDependencies": {
         "@eslint-community/eslint-plugin-eslint-comments": "^4.7.1",
         "@eslint/js": "9.30.1",
