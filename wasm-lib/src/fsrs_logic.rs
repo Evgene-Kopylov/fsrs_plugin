@@ -29,6 +29,7 @@ pub fn compute_card_from_reviews(
     let default_card = FsrsCard {
         stability: default_stability as f32,
         difficulty: default_difficulty as f32,
+        stability_fast: default_stability as f32,
         scheduled_days: 0,
         reps: 0,
         lapses: 0,
@@ -85,7 +86,7 @@ pub fn compute_card_from_reviews(
         last_scheduled_days = item_state.interval.round().max(1.0) as u32;
     }
 
-    let (stability, difficulty) = match state {
+    let (stability, difficulty, stability_fast) = match state {
         Some(s) => {
             let stab = if s.stability.is_finite() && s.stability >= 0.0 {
                 s.stability
@@ -97,14 +98,24 @@ pub fn compute_card_from_reviews(
             } else {
                 default_difficulty as f32
             };
-            (stab, diff)
+            let fast = if s.stability_fast.is_finite() && s.stability_fast >= 0.0 {
+                s.stability_fast
+            } else {
+                default_stability as f32
+            };
+            (stab, diff, fast)
         }
-        None => (default_stability as f32, default_difficulty as f32),
+        None => (
+            default_stability as f32,
+            default_difficulty as f32,
+            default_stability as f32,
+        ),
     };
 
     FsrsCard {
         stability,
         difficulty,
+        stability_fast,
         scheduled_days: last_scheduled_days,
         reps,
         lapses,
@@ -113,8 +124,8 @@ pub fn compute_card_from_reviews(
 }
 
 /// Возвращает извлекаемость для заданного состояния и числа прошедших дней
-pub fn get_retrievability(state: MemoryState, days_elapsed: u32) -> f32 {
-    fsrs_schedule::current_retrievability(state, days_elapsed as f32)
+pub fn get_retrievability(state: MemoryState, days_elapsed: u32, w: &[f32]) -> f32 {
+    fsrs_schedule::current_retrievability(state, days_elapsed as f32, w)
 }
 
 /// Вычисляет MemoryState из FsrsCard для последующего next_states
@@ -125,6 +136,7 @@ pub fn memory_state_from_card(card: &FsrsCard) -> Option<MemoryState> {
         Some(MemoryState {
             stability: card.stability,
             difficulty: card.difficulty,
+            stability_fast: card.stability_fast,
         })
     }
 }
@@ -142,7 +154,7 @@ mod tests {
         FsrsParameters {
             request_retention: 0.9,
             maximum_interval: 365.0,
-            w: fsrs_schedule::DEFAULT_PARAMETERS,
+            w: fsrs_schedule::DEFAULT_PARAMETERS.to_vec(),
         }
     }
 
@@ -194,6 +206,7 @@ mod tests {
         let card = FsrsCard {
             stability: 0.0,
             difficulty: 0.0,
+            stability_fast: 0.0,
             scheduled_days: 0,
             reps: 0,
             lapses: 0,
@@ -205,6 +218,7 @@ mod tests {
         let card = FsrsCard {
             stability: 5.0,
             difficulty: 3.0,
+            stability_fast: 4.0,
             scheduled_days: 5,
             reps: 3,
             lapses: 0,
@@ -216,6 +230,7 @@ mod tests {
         let card = FsrsCard {
             stability: 1.0,
             difficulty: 7.0,
+            stability_fast: 0.8,
             scheduled_days: 1,
             reps: 2,
             lapses: 1,
@@ -229,6 +244,7 @@ mod tests {
         let card = FsrsCard {
             stability: 0.0,
             difficulty: 0.0,
+            stability_fast: 0.0,
             scheduled_days: 0,
             reps: 0,
             lapses: 0,
@@ -242,6 +258,7 @@ mod tests {
         let card = FsrsCard {
             stability: 3.0,
             difficulty: 5.0,
+            stability_fast: 2.4,
             scheduled_days: 3,
             reps: 1,
             lapses: 0,
@@ -250,6 +267,7 @@ mod tests {
         let ms = memory_state_from_card(&card).unwrap();
         assert_eq!(ms.stability, 3.0);
         assert_eq!(ms.difficulty, 5.0);
+        assert_eq!(ms.stability_fast, 2.4);
     }
 
     #[test]
@@ -320,6 +338,7 @@ mod tests {
         let new_card = FsrsCard {
             stability: 0.0,
             difficulty: 0.0,
+            stability_fast: 0.0,
             scheduled_days: 0,
             reps: 0,
             lapses: 0,
@@ -328,6 +347,7 @@ mod tests {
         let learning_card = FsrsCard {
             stability: 0.5,
             difficulty: 6.0,
+            stability_fast: 0.4,
             scheduled_days: 1,
             reps: 1,
             lapses: 0,
@@ -336,6 +356,7 @@ mod tests {
         let review_card = FsrsCard {
             stability: 5.0,
             difficulty: 3.0,
+            stability_fast: 4.0,
             scheduled_days: 5,
             reps: 3,
             lapses: 0,
@@ -344,6 +365,7 @@ mod tests {
         let relearning_card = FsrsCard {
             stability: 1.0,
             difficulty: 7.0,
+            stability_fast: 0.8,
             scheduled_days: 1,
             reps: 2,
             lapses: 1,

@@ -10,7 +10,6 @@ import type { RatingKey } from "../interfaces/fsrs";
 import { numberToRating } from "../interfaces/fsrs";
 import { ReviewHistoryModal } from "./review-history-modal";
 import { showNotice } from "../utils/notice";
-import { MINIMUM_REVIEW_INTERVAL_MINUTES } from "../constants";
 import { i18n } from "../utils/i18n";
 import { ReviewsPills } from "./reviews-pills";
 
@@ -317,7 +316,8 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
 
             // Минимальный интервал между повторениями
             const minutesSinceLastReview = getMinutesSinceLastReview(card);
-            const minInterval = MINIMUM_REVIEW_INTERVAL_MINUTES;
+            const minInterval =
+                this.plugin.settings.minimum_review_interval_minutes;
             if (minutesSinceLastReview < minInterval) {
                 showNotice("notices.minimum_interval", {
                     minutes: minInterval - minutesSinceLastReview,

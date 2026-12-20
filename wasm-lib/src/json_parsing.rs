@@ -22,7 +22,7 @@ pub fn parse_parameters_from_json(parameters_json: &str) -> FsrsParameters {
         FsrsParameters {
             request_retention: 0.9,
             maximum_interval: 36500.0,
-            w: crate::fsrs_schedule::DEFAULT_PARAMETERS,
+            w: crate::fsrs_schedule::DEFAULT_PARAMETERS.to_vec(),
         }
     })
 }
@@ -246,7 +246,7 @@ mod tests {
         let original_params = FsrsParameters {
             request_retention: 0.85,
             maximum_interval: 1000.0,
-            w: crate::fsrs_schedule::DEFAULT_PARAMETERS,
+            w: crate::fsrs_schedule::DEFAULT_PARAMETERS.to_vec(),
         };
 
         let json = parameters_to_json(&original_params);

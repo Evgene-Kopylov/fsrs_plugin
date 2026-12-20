@@ -180,6 +180,10 @@
             "maximum_interval": {
                 "name": "最大间隔",
                 "desc": "两次复习之间的最大天数。36500 = 约 100 年。"
+            },
+            "minimum_review_interval": {
+                "name": "最短复习间隔",
+                "desc": "同一张卡片两次复习之间的最短间隔（分钟）。范围 10 到 1440（一天）。防止复习过于频繁。"
             }
         },
         "card_defaults": {

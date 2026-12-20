@@ -90,6 +90,9 @@ export interface FSRSSettings {
     default_initial_stability: number;
     default_initial_difficulty: number;
 
+    // Минимальный интервал между повторениями одной карточки (в минутах)
+    minimum_review_interval_minutes: number;
+
     // Настройка для автоматического добавления кнопки повторения
     auto_add_review_button: boolean;
 

@@ -57,7 +57,11 @@ pub fn compute_card_history(
         // Извлекаемость перед ответом
         let retrievability_before = match state {
             Some(s) => {
-                let r = crate::fsrs_schedule::current_retrievability(s, elapsed_days as f32);
+                let r = crate::fsrs_schedule::current_retrievability(
+                    s,
+                    elapsed_days as f32,
+                    &parameters.w,
+                );
                 let val = if r.is_finite() && (0.0..=1.0).contains(&r) {
                     r
                 } else {
@@ -86,8 +90,11 @@ pub fn compute_card_history(
         let retrievability_next = if idx + 1 < card.reviews.len() {
             parse_datetime_flexible(&card.reviews[idx + 1].date).map(|next_date| {
                 let days_to_next = (next_date - review_date).num_days().max(0) as u32;
-                let r =
-                    crate::fsrs_schedule::current_retrievability(new_state, days_to_next as f32);
+                let r = crate::fsrs_schedule::current_retrievability(
+                    new_state,
+                    days_to_next as f32,
+                    &parameters.w,
+                );
                 if r.is_finite() && (0.0..=1.0).contains(&r) {
                     r
                 } else {
@@ -97,7 +104,11 @@ pub fn compute_card_history(
         } else {
             // Последнее повторение — на текущий момент
             let days_to_now = (now - review_date).num_days().max(0) as u32;
-            let r = crate::fsrs_schedule::current_retrievability(new_state, days_to_now as f32);
+            let r = crate::fsrs_schedule::current_retrievability(
+                new_state,
+                days_to_now as f32,
+                &parameters.w,
+            );
             Some(if r.is_finite() && (0.0..=1.0).contains(&r) {
                 r
             } else {

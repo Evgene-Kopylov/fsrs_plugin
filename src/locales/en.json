@@ -180,6 +180,10 @@
             "maximum_interval": {
                 "name": "Maximum interval",
                 "desc": "Maximum days between reviews. 36500 = ~100 years."
+            },
+            "minimum_review_interval": {
+                "name": "Minimum review interval",
+                "desc": "Minimum minutes between reviews of the same card. From 10 to 1440 (one day). Prevents reviewing too often."
             }
         },
         "card_defaults": {

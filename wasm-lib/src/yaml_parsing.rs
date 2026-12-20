@@ -201,7 +201,7 @@ pub fn create_default_parameters() -> FsrsParameters {
     FsrsParameters {
         request_retention: 0.9,
         maximum_interval: 36500.0,
-        w: crate::fsrs_schedule::DEFAULT_PARAMETERS,
+        w: crate::fsrs_schedule::DEFAULT_PARAMETERS.to_vec(),
     }
 }
 

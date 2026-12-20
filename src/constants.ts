@@ -6,8 +6,9 @@ const DEFAULT_PARAMETERS: FSRSParameters = {
     maximum_interval: 36500,
 };
 
-// Минимальный интервал для досрочного повторения
-export const MINIMUM_REVIEW_INTERVAL_MINUTES = 120;
+// Границы минимального интервала досрочного повторения (в минутах)
+export const MIN_REVIEW_INTERVAL_MINUTES = 10;
+export const MAX_REVIEW_INTERVAL_MINUTES = 1440;
 
 /** CSS-переменная акцентного цвета Obsidian */
 export const OBSIDIAN_ACCENT_VAR = "var(--interactive-accent)";
@@ -26,6 +27,9 @@ export const DEFAULT_SETTINGS: FSRSSettings = {
     // Настройки по умолчанию для новых карточек
     default_initial_stability: 0.0,
     default_initial_difficulty: 0.0,
+
+    // Минимальный интервал между повторениями одной карточки (в минутах)
+    minimum_review_interval_minutes: 120,
 
     // Настройка для автоматического добавления кнопки повторения
     auto_add_review_button: true,
