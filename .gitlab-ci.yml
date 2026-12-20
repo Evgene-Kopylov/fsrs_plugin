@@ -202,6 +202,8 @@ release_to_github:
         - apk add --no-cache git curl jq file bash
     script: |
         git fetch --tags
+        git remote add github "https://oauth2:${GITHUB_TOKEN}@github.com/${GITHUB_OWNER}/${GITHUB_REPO}"
+        git push github --tags --force
         LATEST_TAG=$(git tag --sort=-v:refname | head -n1)
         echo "Последний тег: $LATEST_TAG"
         export VERSION="$LATEST_TAG"
@@ -225,6 +227,8 @@ push_to_github:
         - apk update
         - apk add --no-cache git curl jq zip
     script:
+        - git fetch --tags
         - git remote add github "https://oauth2:${GITHUB_TOKEN}@github.com/${REPO_OWNER}/${REPO_NAME}"
         - git push github HEAD:refs/heads/main --force
+        - git push github --tags --force
     timeout: 10m
