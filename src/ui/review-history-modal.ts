@@ -307,7 +307,7 @@ export class ReviewHistoryModal extends Modal {
                 if (now < this.deleteCooldownUntil) {
                     deleteBtn.disabled = true;
                     const remaining = this.deleteCooldownUntil - now;
-                    activeWindow.setTimeout(() => {
+                    window.setTimeout(() => {
                         deleteBtn.disabled = false;
                     }, remaining);
                 }

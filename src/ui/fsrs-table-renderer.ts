@@ -8,12 +8,6 @@
 
 import { MarkdownRenderChild } from "obsidian";
 import type FsrsPlugin from "../main";
-
-declare const activeWindow: Window & {
-    setTimeout: Window["setTimeout"];
-    setInterval: Window["setInterval"];
-    clearInterval: Window["clearInterval"];
-};
 import type { TableParams } from "../utils/fsrs-table-params";
 import type {
     CachedCard,
@@ -447,7 +441,7 @@ export class FsrsTableRenderer extends MarkdownRenderChild {
      */
     private startAutoRefresh(): void {
         this.stopAutoRefresh();
-        this.autoRefreshTimer = activeWindow.setInterval(() => {
+        this.autoRefreshTimer = window.setInterval(() => {
             if (this.container.offsetParent === null) return;
             this.refresh().catch(console.error);
         }, TABLE_AUTO_REFRESH_INTERVAL_SECONDS * 1000);
@@ -455,7 +449,7 @@ export class FsrsTableRenderer extends MarkdownRenderChild {
 
     private stopAutoRefresh(): void {
         if (this.autoRefreshTimer !== null) {
-            activeWindow.clearInterval(this.autoRefreshTimer);
+            window.clearInterval(this.autoRefreshTimer);
             this.autoRefreshTimer = null;
         }
     }
