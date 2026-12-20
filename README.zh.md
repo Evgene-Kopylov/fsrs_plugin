@@ -15,10 +15,11 @@
 
 ## 🚀 特性
 
-- **📊 FSRS-6 算法** — 比 SM-2 更高效
+- **📊 FSRS-7 算法**
 - **🎯 记忆控制** — 70-97% 的保留率
 - **⚡ 高性能** — Rust/WASM 实现快速计算
 - **🔄 动态界面** — 列表自动刷新
+- **☁️ 通过笔记同步** — 复习历史保存在 frontmatter 中，支持任意文件同步
 - **📱 移动端支持** — iOS(?), Android(✓)
 - **🎨 灵活配置** — 筛选、排序、自定义
 - **📈 统计** — 追踪进度
@@ -41,6 +42,12 @@
 | Windows (x86_64) | ✅ |
 | Android | ✅ |
 | iOS | ❔ (未测试) |
+
+> **iOS/iPadOS：** 插件使用 WASM，专为 Obsidian mobile 设计，但尚未在 iOS 上测试。Android 已验证。如有问题请在 Discord 或 Issues 中反馈。
+
+## 🔄 同步
+
+插件不单独保存数据库：完整复习历史（`reviews`）保存在笔记的 frontmatter 中。因此卡片会随笔记一起通过任意文件同步方式同步 —— Obsidian Sync、iCloud、Dropbox、Git 等。插件设置位于插件的 `data.json` 中，遵循 Obsidian 常规的设置同步规则。
 
 ## 🐌 快速开始
 
@@ -122,7 +129,7 @@ LIMIT 100
 
 ### FSRS 参数与配置
 
-插件使用 FSRS-6 算法实现。
+插件使用 Rust/WASM 实现 **FSRS-7**，公式基于参考实现 [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs)（model_v7）。计算过程由测试覆盖。
 
 **用户可配置**（设置 → FSRS → 算法参数）：
 
@@ -130,10 +137,11 @@ LIMIT 100
 | --- | --- | --- |
 | `request_retention` | 0.9 (90%) | 目标记忆保持率 |
 | `maximum_interval` | 36500 天 | 复习之间的最大间隔 |
+| `minimum_review_interval_minutes` | 120 分钟 | 同一卡片两次复习之间的最小间隔（10–1440 分钟） |
 
 **暂不可配置：**
 
-- **`w` 权重（21 个参数）** — FSRS 的核心，决定遗忘曲线。插件使用 FSRS 作者在 Anki 语料库（数百万次复习）上优化的默认值。
+- **`w` 权重（34 个参数）** — FSRS 的核心，决定遗忘曲线。插件使用 FSRS 作者在 Anki 语料库（数百万次复习）上优化的默认值。
 - **基于用户统计的参数优化** — 不支持。用户无法用自己的回答数据重新训练权重。计划在未来版本中实现。
 
 ### 笔记中的复习按钮 `fsrs-review-button`
@@ -211,13 +219,7 @@ reviews:
 
 ## 🧠 FSRS 算法
 
-**FSRS** — Jarrett Ye 开发的现代间隔重复算法。基于 [FSRS-6](https://github.com/open-spaced-repetition/fsrs-rs) 实现（v6.0.0, rev af8448e）。
-与 SM-2 的区别：
-
-- 通过机器学习学习记忆模式
-- 适应用户的记忆速度
-- 相同记忆水平下，所需复习次数减少 20-30%
-- 更好地处理间隔（数周/数月）
+**FSRS** — Jarrett Ye 开发的现代间隔重复算法。基于 [FSRS-7](https://github.com/open-spaced-repetition/fsrs-rs) 实现（model_v7，双稳定性轨道）。
 
 ### 核心概念
 
@@ -231,7 +233,7 @@ FSRS 参数遵循 **DSR 模型**（难度 → 稳定性 → 可提取性），
 - **Retrievability（R / 可提取性）** — 动态概率（0.0–1.0）
   表示当前时刻能回忆起来的概率。根据 S 和距上次复习的时间计算。
 
-该算法使用 21 个参数，基于数百万次复习进行了优化。
+该算法使用 34 个参数，基于数百万次复习进行了优化。
 
 **更多信息：** [ABC of FSRS](docs/ABC%20of%20FSRS.md)
 
