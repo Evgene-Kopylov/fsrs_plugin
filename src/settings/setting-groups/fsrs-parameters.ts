@@ -31,7 +31,6 @@ export function renderFsrsParameters(
         slider
             .setLimits(0.5, 1.0, 0.001)
             .setValue(plugin.settings.parameters.request_retention)
-            .setDynamicTooltip()
             .onChange(async (value) => {
                 plugin.settings.parameters.request_retention = value;
                 await plugin.saveSettings();

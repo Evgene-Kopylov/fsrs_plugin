@@ -129,7 +129,6 @@ export function renderDisplaySettings(
         slider
             .setLimits(1, 100, 1)
             .setValue(plugin.settings.heatmap_target_count)
-            .setDynamicTooltip()
             .onChange(async (value) => {
                 plugin.settings.heatmap_target_count = value;
                 plugin.notifyFsrsTableRenderers();
