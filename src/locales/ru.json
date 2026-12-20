@@ -92,8 +92,7 @@
         "show_whats_new": "Показать, что нового"
     },
     "whats_new": {
-        "title": "Что нового",
-        "version": "Версия {version}",
+        "heading": "FSRS плагин для Обсидиан",
         "close": "Закрыть"
     },
     "table": {

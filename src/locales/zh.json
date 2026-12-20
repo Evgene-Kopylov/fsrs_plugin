@@ -67,8 +67,7 @@
         "show_whats_new": "查看更新内容"
     },
     "whats_new": {
-        "title": "更新内容",
-        "version": "版本 {version}",
+        "heading": "Obsidian 的 FSRS 插件",
         "close": "关闭"
     },
     "table": {

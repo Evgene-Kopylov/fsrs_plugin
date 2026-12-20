@@ -18,12 +18,12 @@ export class WhatsNewModal extends Modal {
         modalEl.classList.add("fsrs-whats-new-modal");
         contentEl.empty();
 
-        contentEl.createEl("h2", {
-            text: i18n.t("whats_new.title"),
+        contentEl.createEl("h1", {
+            text: i18n.t("whats_new.heading"),
             cls: "fsrs-whats-new-title",
         });
-        contentEl.createDiv({
-            text: i18n.t("whats_new.version", { version: this.version }),
+        contentEl.createEl("h2", {
+            text: `${this.version} 🎉`,
             cls: "fsrs-whats-new-version",
         });
 

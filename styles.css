@@ -404,11 +404,11 @@
     user-select: text;
 }
 
-.fsrs-whats-new-version {
-    margin-top: -0.5em;
+.fsrs-whats-new-modal .fsrs-whats-new-version {
+    margin-top: 0;
     color: var(--text-muted);
-    font-size: 0.9em;
 }
+
 
 .fsrs-whats-new-content {
     max-height: 55vh;
