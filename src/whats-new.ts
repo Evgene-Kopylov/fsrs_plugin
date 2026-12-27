@@ -72,12 +72,18 @@ What you like, what drives you nuts, what's missing — I read everything. Thank
 
 const FALLBACK_LOCALE: WhatsNewLocale = "en";
 
-/** Нужно ли показать обзор для текущей версии, если уже показанный — другой */
+/** Версия без патча: `major.minor` */
+export function majorMinorVersion(version: string): string {
+    return version.split(".").slice(0, 2).join(".");
+}
+
+/** Нужно ли показать обзор: патчи новой версией не считаются */
 export function shouldShowWhatsNew(
     currentVersion: string,
     lastSeenVersion: string,
 ): boolean {
-    return currentVersion.length > 0 && currentVersion !== lastSeenVersion;
+    const current = majorMinorVersion(currentVersion);
+    return current.length > 0 && current !== majorMinorVersion(lastSeenVersion);
 }
 
 function toLocale(locale: string): WhatsNewLocale {

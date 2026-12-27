@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     findWhatsNewContent,
+    majorMinorVersion,
     shouldShowWhatsNew,
     type WhatsNewLocale,
 } from "../../src/whats-new";
@@ -32,8 +33,22 @@ describe("shouldShowWhatsNew", () => {
         expect(shouldShowWhatsNew("0.21.0", "")).toBe(true);
     });
 
+    it("не показывает обзор при смене только патча", () => {
+        expect(shouldShowWhatsNew("0.21.1", "0.21.0")).toBe(false);
+    });
+
+    it("показывает обзор при смене минорной версии", () => {
+        expect(shouldShowWhatsNew("0.22.0", "0.21.5")).toBe(true);
+    });
+
     it("ничего не показывает при пустой версии", () => {
         expect(shouldShowWhatsNew("", "")).toBe(false);
+    });
+});
+
+describe("majorMinorVersion", () => {
+    it("отбрасывает патч", () => {
+        expect(majorMinorVersion("1.0.2")).toBe("1.0");
     });
 });
 
