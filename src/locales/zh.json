@@ -23,7 +23,8 @@
         "review_with_rating": "复习：{rating}",
         "review_card": "复习卡片",
         "error_loading": "加载错误",
-        "history_tooltip": "复习历史"
+        "history_tooltip": "复习历史",
+        "retrievability_tooltip": "当前可提取性（R）——现在回忆卡片的概率"
     },
     "notices": {
         "no_active_file": "没有打开的文件",

@@ -4,14 +4,16 @@ import {
     extractFrontmatterWithMatch,
     isCardDue,
     getMinutesSinceLastReview,
+    computeCardState,
 } from "../utils/fsrs-helper";
 import type FsrsPlugin from "../main";
-import type { RatingKey } from "../interfaces/fsrs";
+import type { CardData, RatingKey } from "../interfaces/fsrs";
 import { numberToRating } from "../interfaces/fsrs";
 import { ReviewHistoryModal } from "./review-history-modal";
 import { showNotice } from "../utils/notice";
 import { i18n } from "../utils/i18n";
 import { ReviewsPills } from "./reviews-pills";
+import { AUTO_REFRESH_INTERVAL_SECONDS } from "../constants";
 
 /**
  * Рендерер кнопки повторения карточки FSRS для блока `fsrs-review-button`
@@ -25,6 +27,8 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
     private fileChangeHandler?: (file: TAbstractFile) => void;
 
     private pills: ReviewsPills;
+
+    private lastCard: CardData | null = null;
 
     /**
      * Создает новый рендерер кнопки
@@ -52,7 +56,7 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
         this.historyButton = createEl("button");
         this.historyButton.className = "fsrs-history-button";
         this.historyButton.textContent = "📊";
-        this.historyButton.title = i18n.t("reviewButton.history_tooltip");
+        this.historyButton.title = `${i18n.t("reviewButton.retrievability_tooltip")}\n${i18n.t("reviewButton.history_tooltip")}`;
 
         // Добавляем кнопки в контейнер
         this.buttonsContainer.appendChild(this.mainButton);
@@ -80,6 +84,14 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
         this.plugin.onWasmReady(() => {
             void this.updateButtonState();
         });
+
+        // R меняется со временем — пересчитываем, пока блок виден
+        this.registerInterval(
+            window.setInterval(() => {
+                if (this.containerEl.offsetParent === null) return;
+                this.updateRetrievability();
+            }, AUTO_REFRESH_INTERVAL_SECONDS * 1000),
+        );
     }
 
     /**
@@ -97,6 +109,9 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
      * Вызывается при инициализации и после повторения карточки
      */
     private async updateButtonState(): Promise<void> {
+        this.lastCard = null;
+        this.hideRetrievability();
+
         try {
             if (!this.plugin.isWasmReady()) {
                 this.mainButton.textContent = i18n.t("reviewButton.loading");
@@ -144,6 +159,8 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
             }
 
             const card = parseResult.card;
+            this.lastCard = card;
+            this.updateRetrievability();
             this.pills.render(card.reviews);
             const isDue = isCardDue(card, this.plugin.settings);
 
@@ -184,6 +201,26 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
             this.mainButton.disabled = true;
             this.updateButtonClass("error");
         }
+    }
+
+    /**
+     * Показывает текущую извлекаемость (R) в кнопке статистики
+     */
+    private updateRetrievability(): void {
+        if (!this.lastCard) {
+            this.hideRetrievability();
+            return;
+        }
+        const state = computeCardState(this.lastCard, this.plugin.settings);
+        const percent = (state.retrievability * 100).toFixed(1);
+        this.historyButton.textContent = `${percent}%`;
+    }
+
+    /**
+     * Возвращает иконку статистики, если карточка не распознана
+     */
+    private hideRetrievability(): void {
+        this.historyButton.textContent = "📊";
     }
 
     /**

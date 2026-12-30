@@ -19,7 +19,7 @@ import { i18n } from "../utils/i18n";
 import { verboseLog } from "../utils/logger";
 import {
     DEFAULT_TABLE_DISPLAY_LIMIT,
-    TABLE_AUTO_REFRESH_INTERVAL_SECONDS,
+    AUTO_REFRESH_INTERVAL_SECONDS,
 } from "../constants";
 
 /**
@@ -444,7 +444,7 @@ export class FsrsTableRenderer extends MarkdownRenderChild {
         this.autoRefreshTimer = window.setInterval(() => {
             if (this.container.offsetParent === null) return;
             this.refresh().catch(console.error);
-        }, TABLE_AUTO_REFRESH_INTERVAL_SECONDS * 1000);
+        }, AUTO_REFRESH_INTERVAL_SECONDS * 1000);
     }
 
     private stopAutoRefresh(): void {
