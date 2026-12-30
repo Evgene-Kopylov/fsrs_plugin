@@ -213,7 +213,8 @@ export class ReviewButtonRenderer extends MarkdownRenderChild {
         }
         const state = computeCardState(this.lastCard, this.plugin.settings);
         const percent = (state.retrievability * 100).toFixed(1);
-        this.historyButton.textContent = `${percent}%`;
+        this.historyButton.textContent =
+            percent === "100.0" ? "100%" : `${percent}%`;
     }
 
     /**
