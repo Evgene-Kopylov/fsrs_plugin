@@ -241,7 +241,7 @@ export class ReviewHistoryModal extends Modal {
         if (this.currentState) {
             const currentRow = tbody.insertRow();
             currentRow.addClass("fsrs-history-current-row");
-            currentRow.insertCell().textContent = "▹";
+            currentRow.insertCell().textContent = "•";
             currentRow.insertCell().textContent = i18n.t("history.table.now");
             currentRow.insertCell().textContent = "-";
             currentRow.insertCell().textContent =
