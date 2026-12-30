@@ -281,6 +281,7 @@
     color: var(--text-normal);
 }
 
+
 /* Стили для таблицы истории повторений */
 .fsrs-history-empty {
     text-align: center;
@@ -492,6 +493,19 @@
 
 .fsrs-history-table tr:hover {
     background-color: var(--background-modifier-hover);
+}
+
+.fsrs-history-table tr.fsrs-history-current-row {
+    background-color: color-mix(
+        in srgb,
+        var(--interactive-accent) 12%,
+        transparent
+    );
+}
+
+.fsrs-history-table tr.fsrs-history-current-row td:first-child {
+    color: var(--interactive-accent);
+    font-weight: 600;
 }
 
 /* Выравнивание для разных колонок */

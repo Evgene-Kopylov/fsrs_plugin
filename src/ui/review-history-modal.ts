@@ -7,11 +7,16 @@ import {
     formatLocalDate,
 } from "../utils/fsrs-helper";
 import { formatDateTime } from "../utils/date-format";
-import type { CardData, RatingKey, HistoricalState } from "../interfaces/fsrs";
+import type {
+    CardData,
+    ComputedCardState,
+    RatingKey,
+    HistoricalState,
+} from "../interfaces/fsrs";
 import { numberToRating, RATING_KEYS } from "../interfaces/fsrs";
 import type MyPlugin from "../main";
 import { deleteLastReview } from "../commands/review/delete-last-review";
-import { computeCardHistory } from "../utils/fsrs/wasm-state";
+import { computeCardState, computeCardHistory } from "../utils/fsrs/wasm-state";
 
 /**
  * Модальное окно для просмотра истории повторений карточки FSRS
@@ -19,6 +24,7 @@ import { computeCardHistory } from "../utils/fsrs/wasm-state";
  */
 export class ReviewHistoryModal extends Modal {
     private card: CardData | null = null;
+    private currentState: ComputedCardState | null = null;
     private historyStates: HistoricalState[] = [];
     private filePath: string;
     private deleteCooldownUntil = 0;
@@ -82,6 +88,11 @@ export class ReviewHistoryModal extends Modal {
             }
 
             this.card = parseResult.card;
+            this.currentState = computeCardState(
+                this.card,
+                this.plugin.settings,
+                new Date(),
+            );
 
             // Вычисляем историю состояний через WASM
             if (this.card.reviews.length > 0) {
@@ -189,7 +200,7 @@ export class ReviewHistoryModal extends Modal {
      * Рендерит таблицу с историей повторений
      */
     private renderHistoryTable(container: HTMLElement): void {
-        if (this.historyStates.length === 0) {
+        if (this.historyStates.length === 0 && !this.currentState) {
             const emptyMessage = container.createEl("p", {
                 cls: "fsrs-history-empty",
             });
@@ -225,6 +236,25 @@ export class ReviewHistoryModal extends Modal {
 
         // Тело таблицы
         const tbody = table.createEl("tbody");
+
+        // Текущее состояние карточки — верхняя строка таблицы
+        if (this.currentState) {
+            const currentRow = tbody.insertRow();
+            currentRow.addClass("fsrs-history-current-row");
+            currentRow.insertCell().textContent = "▹";
+            currentRow.insertCell().textContent = i18n.t("history.table.now");
+            currentRow.insertCell().textContent = "-";
+            currentRow.insertCell().textContent =
+                this.currentState.difficulty.toFixed(1);
+            currentRow.insertCell().textContent =
+                this.currentState.stability.toFixed(1);
+            currentRow.insertCell().textContent = `${(this.currentState.retrievability * 100).toFixed(1)}%`;
+            currentRow.insertCell().textContent =
+                this.currentState.elapsed_days > 0
+                    ? this.currentState.elapsed_days.toString()
+                    : "-";
+            currentRow.insertCell();
+        }
 
         // Сортируем состояния по дате (сначала самые новые)
         const sortedStates = [...this.historyStates].sort(

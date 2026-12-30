@@ -109,6 +109,7 @@
         "error_load": "加载卡片数据失败",
         "table": {
             "number": "#",
+            "now": "现在",
             "datetime": "日期和时间",
             "rating": "评分",
             "retrievability": "可提取性 (R)",

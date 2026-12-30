@@ -109,6 +109,7 @@
         "error_load": "Failed to load card data",
         "table": {
             "number": "#",
+            "now": "Now",
             "datetime": "Date and time",
             "rating": "Rating",
             "retrievability": "Retrievability (R)",
