@@ -496,15 +496,11 @@
 }
 
 .fsrs-history-table tr.fsrs-history-current-row {
-    background-color: color-mix(
-        in srgb,
-        var(--interactive-accent) 12%,
-        transparent
-    );
+    background-color: color-mix(in srgb, var(--color-green) 6%, transparent);
 }
 
 .fsrs-history-table tr.fsrs-history-current-row td:first-child {
-    color: var(--interactive-accent);
+    color: var(--color-green);
     font-weight: 600;
 }
 
