@@ -68,6 +68,29 @@ What you like, what drives you nuts, what's missing — I read everything. Thank
 
 喜欢什么、哪里想吐槽、还缺什么 —— 我每一条都会看。谢谢你在这里！`,
     },
+    "1.1.0": {
+        ru: `Что нового в 1.1.0:
+
+- **Фильтр по папке в таблицах** — появилось поле \`file.path\` с полным путём к карточке. Чтобы показать только карточки из папки, добавьте в запрос \`WHERE file.path ~ '^Математика/'\`.
+- **Извлекаемость на кнопке статистики** — вместо иконки 📊 видно текущее R карточки в процентах. Процент обновляется сам, пока заметка открыта.
+- **Текущее состояние в истории повторений** — сверху таблицы истории появилась строка «Сейчас»: D, S, R и сколько дней прошло с последнего повторения.
+
+Делать ничего не нужно — обновление только добавляет новое.`,
+        en: `What's new in 1.1.0:
+
+- **Folder filter in tables** — new \`file.path\` field with the full card path. To show only cards from a folder, add \`WHERE file.path ~ '^Math/'\` to your query.
+- **Retrievability on the stats button** — the 📊 icon is replaced by the card's current R as a percentage. It updates automatically while the note is open.
+- **Current state in review history** — the history table now starts with a "Now" row showing D, S, R, and days since the last review.
+
+Nothing to do on your side — this update only adds features.`,
+        zh: `1.1.0 更新内容：
+
+- **表格按文件夹筛选** —— 新增 \`file.path\` 字段，包含卡片的完整路径。只显示某个文件夹中的卡片，请在查询中添加 \`WHERE file.path ~ '^Математика/'\`。
+- **统计按钮显示可提取性** —— 📊 图标替换为卡片当前 R 的百分比，笔记打开时会自动更新。
+- **复习历史中的当前状态** —— 历史表格顶部新增“现在”一行，显示 D、S、R 以及距上次复习的天数。
+
+无需任何操作——本次更新只是新增功能。`,
+    },
 };
 
 const FALLBACK_LOCALE: WhatsNewLocale = "en";
