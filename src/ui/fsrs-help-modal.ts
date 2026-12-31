@@ -11,9 +11,13 @@ function getLocalizedHelpText(): string {
 
     const fieldsList = sortedFields
         .map((field) => {
-            const desc = i18n.t(`help.available_fields.descriptions.${field}`, {
-                defaultValue: "Description missing",
-            });
+            const descKey = field.replace(/\./g, "_");
+            const desc = i18n.t(
+                `help.available_fields.descriptions.${descKey}`,
+                {
+                    defaultValue: "Description missing",
+                },
+            );
             return `1. **\`${field}\`** — ${desc}`;
         })
         .join("\n");

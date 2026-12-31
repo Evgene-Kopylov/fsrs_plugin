@@ -37,13 +37,16 @@ ORDER BY due ASC
 
 ```sql
 SELECT file, reps, state
-WHERE file = "math/integrals.md"
+WHERE file = "integrals"
 ```
 
-### Search by Regex
+### Cards from a Folder
 
 ```sql
-SELECT file, state WHERE file ~ "^math/"
+SELECT file, due, retrievability
+WHERE file.path ~ "^math/"
+ORDER BY due ASC
+LIMIT 20
 ```
 
 ### Mixed Conditions: String + Number
@@ -105,7 +108,8 @@ ORDER BY retrievability ASC
 
 - `state` — card state (`"new"`, `"learning"`, `"review"`, `"relearning"`)
 - `due` — next review date (format `YYYY-MM-DD_HH:MM`)
-- `file` — file path
+- `file` — file name without folder and extension
+- `file.path` — full file path from the vault root (e.g. `math/integrals.md`)
 
 ## Field Aliases
 
@@ -129,6 +133,6 @@ ORDER BY r ASC
 
 `=` `!=` `<` `>` `<=` `>=` — work for both numbers and strings (lexicographically).
 
-`~` regex match, `!~` regex non-match — for string fields.
+`~` regex match, `!~` regex non-match — for string fields, including `file.path`: `WHERE file.path ~ "^math/"`.
 
 `contains(file.tags, "...")` — tag search. `!contains(...)` — negated.

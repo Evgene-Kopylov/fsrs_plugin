@@ -251,14 +251,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
+    flex: 0 0 auto;
+    min-width: 32px;
     height: 32px;
+    box-sizing: border-box;
+    padding: 0 6px;
     background: var(--background-secondary);
     color: var(--text-muted);
     border: 1px solid var(--background-modifier-border);
     border-radius: 4px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
     transition: all 0.2s ease;
 }
 
@@ -275,6 +280,7 @@
     margin-bottom: 0.5em;
     color: var(--text-normal);
 }
+
 
 /* Стили для таблицы истории повторений */
 .fsrs-history-empty {
@@ -487,6 +493,15 @@
 
 .fsrs-history-table tr:hover {
     background-color: var(--background-modifier-hover);
+}
+
+.fsrs-history-table tr.fsrs-history-current-row {
+    background-color: color-mix(in srgb, var(--color-green) 6%, transparent);
+}
+
+.fsrs-history-table tr.fsrs-history-current-row td:first-child {
+    color: var(--color-green);
+    font-weight: 600;
 }
 
 /* Выравнивание для разных колонок */

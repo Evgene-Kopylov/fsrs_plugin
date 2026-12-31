@@ -10,6 +10,7 @@ describe("fsrs-table-params", () => {
         it("should contain all expected fields", () => {
             const expectedFields = [
                 "file",
+                "file.path",
                 "reps",
                 "stability",
                 "difficulty",
@@ -31,6 +32,7 @@ describe("fsrs-table-params", () => {
             // Ensure we haven't accidentally added extra fields
             const allowedFields = new Set([
                 "file",
+                "file.path",
                 "reps",
                 "stability",
                 "difficulty",
@@ -46,8 +48,8 @@ describe("fsrs-table-params", () => {
             }
         });
 
-        it("should have exactly 9 fields", () => {
-            expect(AVAILABLE_FIELDS.size).toBe(9);
+        it("should have exactly 10 fields", () => {
+            expect(AVAILABLE_FIELDS.size).toBe(10);
         });
     });
 

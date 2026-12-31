@@ -5,7 +5,7 @@ export interface FsrsPluginSettings extends FSRSSettings {
     language: "system" | "en" | "ru" | "zh";
     verbose_logging: boolean;
     hide_frontmatter_in_preview: boolean;
-    // Версия плагина, для которой уже показан обзор обновления
+    // Версия плагина (major.minor), для которой уже показан обзор обновления
     lastShownVersion: string;
     customButtonLabels?: {
         again: string;

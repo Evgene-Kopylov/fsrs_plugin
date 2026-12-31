@@ -144,7 +144,7 @@ ttl = max(60, distance / 100)   (секунды)
 
 ### 5. Автообновление таблицы
 
-Пока таблица видна в DOM, каждые `TABLE_AUTO_REFRESH_INTERVAL_SECONDS` (100 с):
+Пока таблица видна в DOM, каждые `AUTO_REFRESH_INTERVAL_SECONDS` (30 с):
 
 ```
 setInterval → refreshValues() → cache.query(params, now) → перерендер

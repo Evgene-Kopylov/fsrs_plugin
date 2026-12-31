@@ -23,7 +23,8 @@
         "review_with_rating": "复习：{rating}",
         "review_card": "复习卡片",
         "error_loading": "加载错误",
-        "history_tooltip": "复习历史"
+        "history_tooltip": "复习历史",
+        "retrievability_tooltip": "当前可提取性（R）——现在回忆卡片的概率"
     },
     "notices": {
         "no_active_file": "没有打开的文件",
@@ -108,6 +109,7 @@
         "error_load": "加载卡片数据失败",
         "table": {
             "number": "#",
+            "now": "现在",
             "datetime": "日期和时间",
             "rating": "评分",
             "retrievability": "可提取性 (R)",
@@ -135,6 +137,7 @@
             "heading": "可用字段（列）",
             "descriptions": {
                 "file": "文件名（可点击链接）",
+                "file_path": "仓库中文件的完整路径（文件夹和文件名）",
                 "reps": "已完成的复习次数",
                 "stability": "稳定性 (S) — FSRS 参数，决定间隔增长。别名：`s`",
                 "difficulty": "难度 (D) — 值从 0 到 10。别名：`d`",

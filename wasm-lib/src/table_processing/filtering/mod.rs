@@ -158,6 +158,7 @@ fn compare_computed_fields(
     // Вычисляем порядок сравнения для конкретного поля
     let ordering = match field {
         "file" => compare_string_fields(a.file.as_ref(), b.file.as_ref()),
+        "file.path" => compare_string_fields(a.path.as_ref(), b.path.as_ref()),
         "state" => compare_string_fields(a.state.as_ref(), b.state.as_ref()),
         "due" => compare_string_fields(a.due.as_ref(), b.due.as_ref()),
         "reps" => compare_u32_fields(a.reps, b.reps),

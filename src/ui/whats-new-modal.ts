@@ -1,5 +1,6 @@
 import { App, Component, MarkdownRenderer, Modal } from "obsidian";
 import { i18n } from "../utils/i18n";
+import { whatsNewVersionTitle } from "../whats-new";
 
 /**
  * Модальное окно с обзором обновления текущей версии плагина
@@ -27,7 +28,7 @@ export class WhatsNewModal extends Modal {
             cls: "fsrs-whats-new-description",
         });
         contentEl.createEl("h2", {
-            text: `${this.version} 🎉`,
+            text: whatsNewVersionTitle(this.version),
             cls: "fsrs-whats-new-version",
         });
 

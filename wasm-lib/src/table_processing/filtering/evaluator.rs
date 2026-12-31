@@ -1,13 +1,13 @@
 //! Модуль для оценки WHERE-условий в SQL-подобном синтаксисе
 //! Поддерживает операторы сравнения и логические операторы AND/OR
-//! Поддерживает числовые поля (reps, stability, ...) и строковые (due, state, file)
+//! Поддерживает числовые поля (reps, stability, ...) и строковые (due, state, file, file.path)
 
 use crate::table_processing::filtering::calculator::CardWithComputedFields;
 use crate::table_processing::parsing::{ComparisonOp, Expression, LogicalOp, Value};
 use log;
 
 /// Поля, сравнивающиеся как строки
-const STRING_FIELDS: &[&str] = &["due", "state", "file"];
+const STRING_FIELDS: &[&str] = &["due", "state", "file", "file.path"];
 
 /// Ошибка оценки выражения
 #[derive(Debug, Clone, PartialEq)]
@@ -315,6 +315,10 @@ fn get_string_field_value(
             .file
             .clone()
             .ok_or_else(|| EvaluationError::MissingField("file".to_string())),
+        "file.path" => card
+            .path
+            .clone()
+            .ok_or_else(|| EvaluationError::MissingField("file.path".to_string())),
         _ => Err(EvaluationError::UnknownField(field.to_string())),
     }
 }
@@ -327,6 +331,7 @@ mod tests {
     fn create_test_card() -> CardWithComputedFields {
         CardWithComputedFields {
             file: Some("test.md".to_string()),
+            path: Some("folder/test.md".to_string()),
             reps: Some(5),
             stability: Some(0.7),
             difficulty: Some(0.3),
@@ -596,6 +601,28 @@ mod tests {
             Value::String("алге".to_string()),
         );
         assert!(evaluate_condition(&expr, &card).unwrap());
+    }
+
+    #[test]
+    fn test_regex_path_folder_prefix() {
+        let card = create_test_card();
+        let expr = Expression::comparison(
+            "file.path",
+            ComparisonOp::Regex,
+            Value::String("^folder/".to_string()),
+        );
+        assert!(evaluate_condition(&expr, &card).unwrap());
+    }
+
+    #[test]
+    fn test_regex_path_folder_prefix_no_match() {
+        let card = create_test_card();
+        let expr = Expression::comparison(
+            "file.path",
+            ComparisonOp::Regex,
+            Value::String("^other/".to_string()),
+        );
+        assert!(!evaluate_condition(&expr, &card).unwrap());
     }
 
     #[test]

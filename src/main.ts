@@ -33,7 +33,11 @@ import { trackActiveLeaf } from "./utils/fsrs-table-generator";
 import type { FSRSRating } from "./interfaces/fsrs";
 import { i18n } from "./utils/i18n";
 import { showNotice } from "./utils/notice";
-import { getWhatsNewContent, shouldShowWhatsNew } from "./whats-new";
+import {
+    getWhatsNewContent,
+    majorMinorVersion,
+    shouldShowWhatsNew,
+} from "./whats-new";
 import { verboseLog, setVerboseLoggingEnabled } from "./utils/logger";
 
 import { initSync } from "../wasm-lib/pkg/wasm_lib";
@@ -378,7 +382,7 @@ export default class FsrsPlugin extends Plugin {
         if (!shouldShowWhatsNew(version, this.settings.lastShownVersion)) {
             return;
         }
-        this.settings.lastShownVersion = version;
+        this.settings.lastShownVersion = majorMinorVersion(version);
         await this.saveSettings();
         this.openWhatsNew(version);
     }

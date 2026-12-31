@@ -80,6 +80,8 @@ export function formatFieldValue(
     switch (field) {
         case "file":
             return extractDisplayName(card.filePath);
+        case "file.path":
+            return card.filePath;
         case "reps":
             return String(state.reps);
         case "stability":
