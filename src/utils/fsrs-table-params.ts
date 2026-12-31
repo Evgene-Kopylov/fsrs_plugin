@@ -50,6 +50,7 @@ interface WasmParseResult {
  */
 export const AVAILABLE_FIELDS = new Set([
     "file",
+    "file.path",
     "reps",
     "stability",
     "difficulty",

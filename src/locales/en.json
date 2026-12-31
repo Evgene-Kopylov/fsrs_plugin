@@ -137,6 +137,7 @@
             "heading": "Available fields (columns)",
             "descriptions": {
                 "file": "File name (clickable link)",
+                "file_path": "Full path to the file in the vault (folder and name)",
                 "reps": "Number of completed reviews",
                 "stability": "Stability (S) — FSRS parameter determining growth interval. Alias: `s`",
                 "difficulty": "Difficulty (D) — value from 0 to 10. Alias: `d`",

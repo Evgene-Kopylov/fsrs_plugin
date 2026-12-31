@@ -75,8 +75,9 @@ pub static FIELD_ALIASES: [(&str, &str); 3] = [
 ];
 
 /// Доступные поля для отображения в таблице
-pub static AVAILABLE_FIELDS: [&str; 10] = [
+pub static AVAILABLE_FIELDS: [&str; 11] = [
     "file",
+    "file.path",
     "reps",
     "stability",
     "difficulty",

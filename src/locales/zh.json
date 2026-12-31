@@ -137,6 +137,7 @@
             "heading": "可用字段（列）",
             "descriptions": {
                 "file": "文件名（可点击链接）",
+                "file_path": "仓库中文件的完整路径（文件夹和文件名）",
                 "reps": "已完成的复习次数",
                 "stability": "稳定性 (S) — FSRS 参数，决定间隔增长。别名：`s`",
                 "difficulty": "难度 (D) — 值从 0 到 10。别名：`d`",

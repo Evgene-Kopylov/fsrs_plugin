@@ -29,6 +29,7 @@ fsrs-cache-lifecycle.test.ts      — init, clear, getAll, getHeatmapData
 fsrs-where-state-new.test.ts      — WHERE state = 'New'
 fsrs-where-state-review.test.ts   — WHERE state = 'Review'
 fsrs-where-file.test.ts           — WHERE file = file_stem()
+fsrs-where-path.test.ts           — WHERE file.path ~ '^папка/'
 fsrs-where-retrievability.test.ts — WHERE retrievability < 0.6
 fsrs-where-stability.test.ts      — WHERE stability > 2.0
 fsrs-where-difficulty.test.ts     — WHERE difficulty >= 4.0

@@ -229,8 +229,7 @@ impl<'a> ParserState<'a> {
     fn parse_column_definition(&mut self) -> Result<(), ParseError> {
         match self.current_token.token_type {
             TokenType::Identifier => {
-                let name = self.current_token.value.clone().to_lowercase();
-                self.advance()?;
+                let name = self.parse_field_name()?;
 
                 // Проверяем, является ли это вызовом функции: name(...)
                 let (field, date_format) = if self.current_token.is_operator('(') {
@@ -360,9 +359,8 @@ impl<'a> ParserState<'a> {
             )));
         }
 
-        let raw_field = self.current_token.value.clone().to_lowercase();
+        let raw_field = self.parse_field_name()?;
         let field = resolve_field_alias(&raw_field).to_string();
-        self.advance()?;
 
         // Определяем направление сортировки (по умолчанию ASC)
         let direction = if self.current_token.is_keyword("ASC") {
@@ -459,17 +457,15 @@ impl<'a> ParserState<'a> {
                 self.current_token.value
             )));
         }
-        let name = self.current_token.value.clone();
-        self.advance()?;
+        let name = self.parse_field_name()?;
 
         // Если после идентификатора идёт '(' — это вызов функции
         if self.current_token.is_operator('(') {
-            return self.parse_where_function_call(&name.to_lowercase());
+            return self.parse_where_function_call(&name);
         }
 
         // Иначе — обычное сравнение: field operator value
-        let raw_field = name.to_lowercase();
-        let field = resolve_field_alias(&raw_field).to_string();
+        let field = resolve_field_alias(&name).to_string();
 
         // Оператор
         let operator = self.parse_comparison_operator()?;
@@ -528,6 +524,11 @@ impl<'a> ParserState<'a> {
         self.advance()?;
 
         Ok(Expression::function_call(func_name, args))
+    }
+
+    /// Парсит имя поля, в том числе составное (file.path), в нижнем регистре
+    fn parse_field_name(&mut self) -> Result<String, ParseError> {
+        Ok(self.parse_field_reference()?.to_lowercase())
     }
 
     /// Парсит ссылку на поле, собирая составные имена: file.tags
@@ -1143,6 +1144,22 @@ mod tests {
             }
             _ => panic!("Expected Comparison"),
         }
+    }
+
+    #[test]
+    fn test_parse_file_path_field() {
+        let result = parse_sql_block(
+            r#"SELECT file.path as "Путь" WHERE file.path ~ "^Тема/" ORDER BY file.path ASC"#,
+        )
+        .unwrap();
+        let params = result.value;
+
+        assert_eq!(params.columns[0].field, "file.path");
+        assert!(matches!(
+            params.where_condition,
+            Some(Expression::Comparison { ref field, .. }) if field == "file.path"
+        ));
+        assert_eq!(params.sort.unwrap().field, "file.path");
     }
 
     #[test]

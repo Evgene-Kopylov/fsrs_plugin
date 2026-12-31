@@ -37,7 +37,16 @@ ORDER BY due ASC
 
 ```sql
 SELECT file, reps, state
-WHERE file = "математика/интегралы.md"
+WHERE file = "интегралы"
+```
+
+### Карточки из папки
+
+```sql
+SELECT file, due, retrievability
+WHERE file.path ~ "^математика/"
+ORDER BY due ASC
+LIMIT 20
 ```
 
 ### Смешанные условия: строка + число
@@ -99,7 +108,8 @@ ORDER BY retrievability ASC
 
 - `state` — состояние карточки (`"new"`, `"learning"`, `"review"`, `"relearning"`)
 - `due` — дата следующего повторения (формат `YYYY-MM-DD_HH:MM`)
-- `file` — путь к файлу
+- `file` — имя файла без папки и расширения
+- `file.path` — полный путь к файлу от корня хранилища (например `математика/интегралы.md`)
 
 ## Псевдонимы полей
 
@@ -131,3 +141,5 @@ ORDER BY retrievability ASC
 ## Доступные операторы сравнения
 
 `=` `!=` `<` `>` `<=` `>=` — работают как для чисел, так и для строк (лексикографически).
+
+`~` — regex-совпадение, `!~` — regex-несовпадение. Работают для строковых полей, в том числе для `file.path`: `WHERE file.path ~ "^математика/"`.

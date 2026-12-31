@@ -11,8 +11,10 @@ use crate::types::{CardData, ComputedState};
 /// Вычисленные поля карточки для сортировки
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CardWithComputedFields {
-    /// Имя файла (строка)
+    /// Имя файла без папки и расширения (строка)
     pub file: Option<String>,
+    /// Полный путь к файлу в хранилище (строка)
+    pub path: Option<String>,
     /// Количество повторений (число)
     pub reps: Option<u32>,
     /// Стабильность (число с плавающей точкой)
@@ -59,6 +61,7 @@ pub fn compute_fields_from_state(
                 .to_string_lossy()
                 .to_string()
         }),
+        path: card.file_path.clone(),
         reps: Some(state.reps as u32),
         stability: Some(state.stability),
         difficulty: Some(state.difficulty),
