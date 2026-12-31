@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
     findWhatsNewContent,
+    getWhatsNewContent,
     majorMinorVersion,
     shouldShowWhatsNew,
+    whatsNewVersionTitle,
     type WhatsNewLocale,
 } from "../../src/whats-new";
 
@@ -52,6 +54,13 @@ describe("majorMinorVersion", () => {
     });
 });
 
+describe("whatsNewVersionTitle", () => {
+    it("добавляет 🎉 только к 1.0.0", () => {
+        expect(whatsNewVersionTitle("1.0.0")).toBe("1.0.0 🎉");
+        expect(whatsNewVersionTitle("1.1.0")).toBe("1.1.0");
+    });
+});
+
 describe("findWhatsNewContent", () => {
     it("возвращает текст для выбранной локали", () => {
         expect(findWhatsNewContent(releases, "0.21.0", "ru")).toBe(
@@ -80,5 +89,28 @@ describe("findWhatsNewContent", () => {
 
     it("считает пустой текст отсутствующим", () => {
         expect(findWhatsNewContent(releases, "0.23.0", "ru")).toBeNull();
+    });
+});
+
+describe("getWhatsNewContent", () => {
+    it("добавляет сообщение предыдущей версии после текущего", () => {
+        const content = getWhatsNewContent("1.1.0", "ru");
+        expect(content).not.toBeNull();
+        expect(content).toContain("file.path");
+        expect(content).toContain("## 1.0.0 🎉");
+        expect(content).toContain("FSRS-7");
+        expect(content!.indexOf("file.path")).toBeLessThan(
+            content!.indexOf("## 1.0.0 🎉"),
+        );
+    });
+
+    it("для 1.0.0 не добавляет ничего лишнего", () => {
+        const content = getWhatsNewContent("1.0.0", "ru");
+        expect(content).toContain("FSRS-7");
+        expect(content).not.toContain("file.path");
+    });
+
+    it("возвращает null для неизвестной версии", () => {
+        expect(getWhatsNewContent("9.9.9", "ru")).toBeNull();
     });
 });

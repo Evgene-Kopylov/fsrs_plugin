@@ -95,6 +95,11 @@ Nothing to do on your side — this update only adds features.`,
 
 const FALLBACK_LOCALE: WhatsNewLocale = "en";
 
+/** Заголовок версии в модалке: 🎉 только у первого стабильного релиза 1.0.0 */
+export function whatsNewVersionTitle(version: string): string {
+    return version === "1.0.0" ? `${version} 🎉` : version;
+}
+
 /** Версия без патча: `major.minor` */
 export function majorMinorVersion(version: string): string {
     return version.split(".").slice(0, 2).join(".");
@@ -128,10 +133,42 @@ export function findWhatsNewContent(
     return text ? text : null;
 }
 
-/** Обзор встроенных данных для версии и локали */
+/** Сравнивает версии вида `major.minor.patch` */
+function compareVersions(a: string, b: string): number {
+    const partsA = a.split(".").map(Number);
+    const partsB = b.split(".").map(Number);
+    for (let i = 0; i < 3; i++) {
+        const diff = (partsA[i] ?? 0) - (partsB[i] ?? 0);
+        if (diff !== 0) return diff;
+    }
+    return 0;
+}
+
+/**
+ * Обзор встроенных данных для версии и локали:
+ * сообщение текущей версии, затем сообщения предыдущих (новые сверху)
+ */
 export function getWhatsNewContent(
     version: string,
     locale: string,
 ): string | null {
-    return findWhatsNewContent(WHATS_NEW_RELEASES, version, locale);
+    const current = findWhatsNewContent(WHATS_NEW_RELEASES, version, locale);
+    if (!current) return null;
+
+    const older = Object.keys(WHATS_NEW_RELEASES)
+        .filter((releaseVersion) => compareVersions(releaseVersion, version) < 0)
+        .sort((a, b) => compareVersions(b, a))
+        .map((releaseVersion) => {
+            const text = findWhatsNewContent(
+                WHATS_NEW_RELEASES,
+                releaseVersion,
+                locale,
+            );
+            return text
+                ? `## ${whatsNewVersionTitle(releaseVersion)}\n\n${text}`
+                : null;
+        })
+        .filter((text): text is string => text !== null);
+
+    return [current, ...older].join("\n\n---\n\n");
 }
