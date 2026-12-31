@@ -72,14 +72,9 @@ SQL. Неизвестное поле → ошибка с указанием. П�
 | `tests/integration/fsrs-where-path.test.ts` | новый интеграционный тест |
 | `tests/integration/README.md` | список интеграционных тестов |
 | `tests/unit/utils/fsrs-table-params.test.ts` | ожидаемый набор полей |
-| `docs/sql-syntax.md` | описание `file`, новое `file.path`, пример выборки по папке |
+| `docs/sql-syntax*.md` | описание `file`, новое `file.path`, пример выборки по папке (ru/en/zh) |
+| `README*.md` | строка `file.path` в таблице полей и пример выборки по папке (ru/en/zh) |
 
 ## Проверка
 
 `sh scripts/check.sh` — cargo fmt/clippy/test, build, lint, тесты.
-
-## Открытый вопрос
-
-`docs/sql-syntax.en.md` и `docs/sql-syntax.zh.md` — автопереводы, не
-правились вручную (по правилу проекта). В них остались старые примеры
-`WHERE file ~ "^math/"` — нужно обновить из `.md`-исходника.

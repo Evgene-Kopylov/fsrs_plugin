@@ -78,7 +78,8 @@ LIMIT 30
 
 | 字段 | 描述 | 备注 |
 | ------ | ---------- | ------------ |
-| `file` | 卡片文件名 | 可点击链接 |
+| `file` | 卡片文件名（不含文件夹和扩展名） | 可点击链接 |
+| `file.path` | 仓库中文件的完整路径 | 例如 `math/integrals.md` |
 | `reps` | 已完成复习次数 | |
 | `stability` | 稳定性 (S) | FSRS 参数 |
 | `difficulty` | 难度 (D) | 值从 0 到 10 |
@@ -127,6 +128,17 @@ LIMIT 100
 ```
 ````
 
+1. 文件夹中的卡片：
+
+````markdown
+```fsrs-table
+SELECT file, due, r as "R"
+WHERE file.path ~ "^math/"
+ORDER BY due ASC
+LIMIT 20
+```
+````
+
 ### FSRS 参数与配置
 
 插件使用 Rust/WASM 实现 **FSRS-7**，公式基于参考实现 [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs)（model_v7）。计算过程由测试覆盖。
@@ -150,6 +162,9 @@ LIMIT 100
 ```fsrs-review-button
 ```
 ````
+
+统计按钮上显示卡片当前的可提取性 (R) 百分比。
+在复习历史表格中，卡片的当前状态显示在最上方一行（强调色），索引列标记为 `•`，日期处显示“现在”。
 
 ### FSRS 卡片格式
 

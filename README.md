@@ -78,7 +78,8 @@ LIMIT 30
 
 | Field | Description | Notes |
 | ------- | ------------- | ------- |
-| `file` | card file name | clickable link |
+| `file` | card file name (without folder and extension) | clickable link |
+| `file.path` | full path to the file in the vault | e.g. `math/integrals.md` |
 | `reps` | number of repetitions completed | |
 | `stability` | card stability (S) | FSRS parameter |
 | `difficulty` | card difficulty (D) | value from 0 to 10 |
@@ -127,6 +128,17 @@ LIMIT 100
 ```
 ````
 
+1. Cards from a folder:
+
+````markdown
+```fsrs-table
+SELECT file, due, r as "R"
+WHERE file.path ~ "^math/"
+ORDER BY due ASC
+LIMIT 20
+```
+````
+
 ### FSRS Parameters and Configuration
 
 The plugin implements **FSRS-7** in Rust/WASM using the formulas from the reference [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs) implementation (model_v7). The calculation is covered by tests.
@@ -150,6 +162,11 @@ The plugin implements **FSRS-7** in Rust/WASM using the formulas from the refere
 ```fsrs-review-button
 ```
 ````
+
+The stats button shows the card's current retrievability (R) as a percentage.
+In the review history table, the card's current state is shown in the top row in
+the accent color, with a `•` marker in the index column and the word "Now"
+instead of a date.
 
 ### FSRS Card Format
 

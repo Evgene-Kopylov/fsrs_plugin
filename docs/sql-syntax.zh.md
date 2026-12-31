@@ -37,7 +37,16 @@ ORDER BY due ASC
 
 ```sql
 SELECT file, reps, state
-WHERE file = "math/integrals.md"
+WHERE file = "integrals"
+```
+
+### 文件夹中的卡片
+
+```sql
+SELECT file, due, retrievability
+WHERE file.path ~ "^math/"
+ORDER BY due ASC
+LIMIT 20
 ```
 
 ## 标签搜索
@@ -81,12 +90,13 @@ ORDER BY retrievability ASC
 
 - `state` — 状态 (`"new"`, `"learning"`, `"review"`, `"relearning"`)
 - `due` — 下次复习日期 (格式 `YYYY-MM-DD_HH:MM`)
-- `file` — 文件路径
+- `file` — 不含文件夹和扩展名的文件名
+- `file.path` — 从仓库根目录开始的完整路径 (例如 `math/integrals.md`)
 
 ## 比较运算符
 
 `=` `!=` `<` `>` `<=` `>=` — 适用于数字和字符串。
 
-`~` 正则匹配, `!~` 正则不匹配 — 用于字符串字段。
+`~` 正则匹配, `!~` 正则不匹配 — 用于字符串字段，包括 `file.path`：`WHERE file.path ~ "^math/"`。
 
 `contains(file.tags, "...")` — 标签搜索。`!contains(...)` — 反向。
